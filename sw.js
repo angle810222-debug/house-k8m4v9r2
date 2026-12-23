@@ -1,4 +1,4 @@
-const version='yui-house-v62.9'
+const version='yui-house-v63.0'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -19,19 +19,19 @@ const coreAssets=[
   "./public/room/coast.webp",
   "./public/room/beach.webp",
   "./public/room/shrine.webp",
-  "./public/character/coast-card51.webp",
-  "./public/character/hanabi-card51.webp?v=62.7",
-  "./public/character/shrine-card51.webp?v=62.7",
+  "./public/character/coast-card51.webp?v=63.0",
+  "./public/character/hanabi-card51.webp?v=63.0",
+  "./public/character/shrine-card51.webp?v=63.0",
   "./public/character/indigo-card62.webp?v=62.7",
   "./public/character/ivory-card62.webp",
   "./public/character/stroll-card62.webp",
   "./public/character/resort-card62.webp",
   "./public/cubism/live2dcubismcore.min.js",
-  "./src/style.css?v=62.8",
+  "./src/style.css?v=63.0",
   "./public/character/thumbs.js?v=35",
   "./src/animation/gestures.js?v=62.7",
   "./src/animation/portrait.js?v=62.8",
-  "./src/animation/scarlet.js?v=62.7",
+  "./src/animation/scarlet.js?v=63.0",
   "./src/animation/miho.js?v=61.3",
   "./public/voice/letia.js?v=35",
   "./src/delivery.js?v=62.0",
@@ -44,14 +44,19 @@ const coreAssets=[
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=62.9"
+  "./src/app.js?v=63.0"
 ]
 const runtimeAssets=[
   "./public/character/office-full.webp",
+  "./public/character/knit-full.webp",
+  "./public/character/suit-full.webp",
+  "./public/character/yukata-full.webp",
   "./public/character/guard-full.webp",
-  "./public/character/coast.webp?v=62.7",
-  "./public/character/hanabi.webp?v=62.7",
-  "./public/character/shrine.webp?v=62.7",
+  "./public/character/linen-full.webp",
+  "./public/character/gala-full.webp",
+  "./public/character/coast.webp?v=63.0",
+  "./public/character/hanabi.webp?v=63.0",
+  "./public/character/shrine.webp?v=63.0",
   "./public/character/indigo48.webp?v=62.7",
   "./public/character/ivory48.webp",
   "./public/character/stroll48.webp",

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="public/icon192.png">
 <link rel="icon" href="public/icon192.png">
-<link rel="stylesheet" href="src/style.css?v=62.8">
+<link rel="stylesheet" href="src/style.css?v=63.0">
 </head>
 <body>
 <main>
@@ -29,9 +29,10 @@
 <div id="fullView" hidden aria-label="角色全身立繪檢視">
 <div id="fullStage"><div id="fullShadow"></div><img id="fullImg" alt="角色全身立繪" draggable="false"></div>
 <button id="fullClose" aria-label="返回互動模式" title="返回互動（F / Esc）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div id="fullSub" hidden aria-live="polite"><b>✿</b><span id="fullSubText"></span></div>
 <div id="fullBar">
 <div class="fullSwitch"><button id="fullPrev" aria-label="上一套服裝">‹</button><div class="fullMeta"><strong id="fullTitle"></strong><em id="fullTag">全身</em></div><button id="fullNext" aria-label="下一套服裝">›</button></div>
-<div class="fullActs"><button id="fullZoomBtn">放大檢視</button><a id="fullSave" download>儲存透明圖</a><button id="fullExit" class="primary">回到互動</button></div>
+<div class="fullActs"><button id="fullSwapChar" aria-label="切換另一位角色">換雷緹雅</button><button id="fullZoomBtn">放大</button><a id="fullSave" download>儲存</a><button id="fullExit" class="primary">返回</button></div>
 </div>
 </div>
 <input type="file" id="tryFile" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
@@ -54,7 +55,7 @@
 <script src="public/character/thumbs.js?v=35"></script>
 <script src="src/animation/gestures.js?v=62.7"></script>
 <script src="src/animation/portrait.js?v=62.8"></script>
-<script src="src/animation/scarlet.js?v=62.7"></script>
+<script src="src/animation/scarlet.js?v=63.0"></script>
 <script src="src/animation/miho.js?v=61.3"></script>
 <script src="public/voice/letia.js?v=35"></script>
 <script src="src/delivery.js?v=62.0"></script>
@@ -67,5 +68,5 @@
 <script src="public/voice/miho-outfits.js?v=50"></script>
 <script src="src/mihoVoice.js?v=62.0"></script>
 <script src="src/sfx.js?v=62.7"></script>
-<script src="src/app.js?v=62.9"></script>
+<script src="src/app.js?v=63.0"></script>
 </body></html>

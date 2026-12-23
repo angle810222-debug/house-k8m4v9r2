@@ -883,9 +883,9 @@ const costumeObserver=new MutationObserver(()=>{
 })
 function outfitRuntimeDeps(key){
   const map={
-    coast:['public/character/coast.webp?v=62.7','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
-    hanabi:['public/character/hanabi.webp?v=62.7','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
-    shrine:['public/character/shrine.webp?v=62.7','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    coast:['public/character/coast.webp?v=63.0','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    hanabi:['public/character/hanabi.webp?v=63.0','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    shrine:['public/character/shrine.webp?v=63.0','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
     guard:['public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
     linen:['public/character/linen.webp?v=62.8','public/character/letia.js?v=24'],
     gala:['public/character/gala.webp?v=62.8','public/character/letia.js?v=24'],
@@ -1025,7 +1025,7 @@ function wardrobe(person=outfits.get(data.outfit).person){
     b.append(thumb,label)
     thumb.className='guestThumb'
     const hasCard51=key==='coast'||key==='hanabi'||key==='shrine'
-    const cardVer=(key==='indigo'||key==='hanabi'||key==='shrine')?'?v=62.7':''
+    const cardVer=hasCard51?'?v=63.0':key==='indigo'?'?v=62.7':''
     if(window.MihoDresses.has(key)){
       // Instant pre-baked 2x WebP card (~35-55 KB) replaces 16 MB runtime PNG decode & works offline.
       thumb.style.backgroundImage='url("public/character/'+key+'-card62.webp'+cardVer+'")'
@@ -1140,49 +1140,95 @@ function wardrobe(person=outfits.get(data.outfit).person){
 }
 
 const preview=$('#tryView'),photo=$('#tryView img')
-const fullView=$('#fullView'),fullStage=$('#fullStage'),fullImg=$('#fullImg')
-const trueFullKeys=new Set(['office','indigo','ivory','stroll','resort','guard','coast','hanabi','shrine'])
-const isTrueFull=key=>trueFullKeys.has(key)
-let pendingPhoto=0,pendingFull=0,fullBlobUrl='',fullScale=1,fullX=0,fullY=0,fullPointers=new Map(),fullPinchStart=null,fullDrag=null,lastFullTap=0
+const fullView=$('#fullView'),fullStage=$('#fullStage'),fullImg=$('#fullImg'),fullSub=$('#fullSub'),fullSubText=$('#fullSubText')
+const dedicatedFull={office:'office-full.webp',knit:'knit-full.webp',suit:'suit-full.webp',yukata:'yukata-full.webp',guard:'guard-full.webp',linen:'linen-full.webp',gala:'gala-full.webp'}
+const isTrueFull=()=>true
+const lastPersonOutfit=[14,21]
+let pendingPhoto=0,pendingFull=0,fullBlobUrl='',fullScale=1,fullX=0,fullY=0,fullPointers=new Map(),fullPinchStart=null,fullDrag=null,lastFullTap=0,fullTapTimer=0,fullSubTimer=0,fullSpeechTurn=0
+function hideFullSub(){
+  clearTimeout(fullSubTimer)
+  if(fullSub)fullSub.hidden=true
+}
+function showFullSub(text,ms=4600){
+  if(!fullSub||!fullSubText||!text||fullView.hidden)return
+  fullSubText.textContent=text
+  fullSub.hidden=false
+  clearTimeout(fullSubTimer)
+  fullSubTimer=setTimeout(()=>{if(fullSub)fullSub.hidden=true},ms)
+}
+function speakInFullView(fromWear=false){
+  if(fullView.hidden)return
+  const outfit=outfits.get(data.outfit)
+  if(!outfit)return
+  if(!fromWear){
+    stopVoices()
+    if(data.spoken)window.houseAudio?.unlock()
+    if(outfit.person===0){
+      const id=(fullSpeechTurn++===0&&outfit.voice)?outfit.voice:'talk_'+(fullSpeechTurn%5)
+      mihoVoice.play(id)
+      const txt=$('#line').textContent||mihoVoice.lastLine?.()||''
+      showFullSub(txt,5200)
+    }else{
+      const replies=talkReplies[1]
+      const idx=fullSpeechTurn++%replies.length
+      const useOutfit=idx===0&&outfit.line
+      const txt=useOutfit?outfit.line:replies[idx]
+      $('#line').textContent=txt
+      if(data.spoken&&voice.hasExtra)voice.playExtra(useOutfit?(outfit.voice||'outfit_'+data.outfit):'talk_'+idx,txt)
+      showFullSub(txt,5200)
+    }
+    if(!data.spoken)sfx.play('talk')
+  }else{
+    const txt=$('#line').textContent
+    if(txt)showFullSub(txt,4800)
+  }
+}
 function applyFullTransform(){
   const stageW=fullStage.clientWidth||390,stageH=fullStage.clientHeight||640
   const maxX=Math.max(0,(stageW*(fullScale-1))*.52)
   const maxY=Math.max(0,(stageH*(fullScale-1))*.52)
   fullX=Math.max(-maxX,Math.min(maxX,fullX))
   fullY=Math.max(-maxY,Math.min(maxY,fullY))
-  fullImg.style.transform='translate3d('+fullX.toFixed(1)+'px,'+fullY.toFixed(1)+'px,0) scale('+fullScale.toFixed(3)+')'
-  fullView.classList.toggle('zoomed',fullScale>1.04)
-  if($('#fullZoomBtn'))$('#fullZoomBtn').textContent=fullScale>1.04?'還原 ('+fullScale.toFixed(1)+'×)':'放大檢視'
+  const zoomed=fullScale>1.04
+  fullImg.style.transform=zoomed?'translate3d('+fullX.toFixed(1)+'px,'+fullY.toFixed(1)+'px,0) scale('+fullScale.toFixed(3)+')':''
+  fullView.classList.toggle('zoomed',zoomed)
+  if($('#fullZoomBtn'))$('#fullZoomBtn').textContent=zoomed?'還原 ('+fullScale.toFixed(1)+'×)':'放大'
 }
 function resetFullTransform(){fullScale=1;fullX=0;fullY=0;applyFullTransform()}
 async function resolveFullBlob(outfit){
+  if(dedicatedFull[outfit.key]){
+    const res=await fetch('public/character/'+dedicatedFull[outfit.key])
+    if(!res.ok)throw Error('無法取得立繪')
+    return res.blob()
+  }
   if(window.MihoDresses.has(outfit.key)){
     const {full}=await window.MihoDresses.get(outfit.key)
     return new Promise(done=>full.toBlob(done,'image/png'))
   }
-  const url=outfit.key==='office'?'public/character/office-full.webp'
-    :outfit.key==='guard'?'public/character/guard-full.webp'
-    :window.costumeArt[outfit.key]
+  const url=window.costumeArt[outfit.key]
   if(!url)throw Error('無立繪')
   const res=await fetch(url)
   if(!res.ok)throw Error('無法取得立繪')
   return res.blob()
 }
-async function openFullView(outfit=outfits.get(data.outfit)){
+async function openFullView(outfit=outfits.get(data.outfit),keepVoice=false){
   const request=++pendingFull
   if(page>=0)closePanel()
   if(home.classList.contains('zen'))setZen(false)
   stopPreview()
-  toggleActions(false);stopVoices();cancelPress?.()
+  toggleActions(false);cancelPress?.()
+  if(!keepVoice){stopVoices();hideFullSub()}
   const wasHidden=fullView.hidden
   fullView.hidden=false
   home.classList.add('fullMode')
   motion()
   fullImg.classList.add('loading')
+  lastPersonOutfit[outfit.person]=data.outfit
   $('#fullTitle').textContent=nameForLook(outfit)
   const trueFull=isTrueFull(outfit.key)
   fullView.classList.toggle('threeQuarter',!trueFull)
   $('#fullTag').textContent=trueFull?'全身':'七分身'
+  if($('#fullSwapChar'))$('#fullSwapChar').textContent=outfit.person===0?'換雷緹雅':'換美穗'
   resetFullTransform()
   try{
     const blob=await resolveFullBlob(outfit)
@@ -1201,6 +1247,7 @@ async function openFullView(outfit=outfits.get(data.outfit)){
     saveLink.href=nextUrl
     saveLink.download=people[outfit.person]+'-'+outfit.label+(blob.type==='image/webp'?'.webp':'.png')
     if(wasHidden)sfx.play('ui')
+    if(keepVoice)speakInFullView(true)
   }catch{
     if(request!==pendingFull)return
     fullImg.classList.remove('loading')
@@ -1210,7 +1257,10 @@ async function openFullView(outfit=outfits.get(data.outfit)){
 }
 function closeFullView(){
   pendingFull++
+  clearTimeout(fullTapTimer)
+  hideFullSub()
   if(fullView.hidden)return
+  stopVoices()
   fullView.hidden=true
   home.classList.remove('fullMode')
   resetFullTransform()
@@ -1227,8 +1277,18 @@ async function stepFullOutfit(dir){
   const nextId=list[(idx+dir+list.length)%list.length]
   const ok=await wear(nextId)
   if(ok&&!fullView.hidden){
-    stopVoices()
-    openFullView(outfits.get(nextId))
+    openFullView(outfits.get(nextId),true)
+  }
+}
+async function swapFullCharacter(){
+  const cur=outfits.get(data.outfit)
+  if(!cur)return
+  lastPersonOutfit[cur.person]=data.outfit
+  const targetPerson=cur.person===0?1:0
+  const targetId=outfits.has(lastPersonOutfit[targetPerson])?lastPersonOutfit[targetPerson]:(targetPerson===0?14:21)
+  const ok=await wear(targetId)
+  if(ok&&!fullView.hidden){
+    openFullView(outfits.get(targetId),true)
   }
 }
 if($('#fullToggle'))$('#fullToggle').onclick=()=>openFullView()
@@ -1236,6 +1296,7 @@ if($('#fullClose'))$('#fullClose').onclick=closeFullView
 if($('#fullExit'))$('#fullExit').onclick=closeFullView
 if($('#fullPrev'))$('#fullPrev').onclick=()=>stepFullOutfit(-1)
 if($('#fullNext'))$('#fullNext').onclick=()=>stepFullOutfit(1)
+if($('#fullSwapChar'))$('#fullSwapChar').onclick=swapFullCharacter
 if($('#fullZoomBtn'))$('#fullZoomBtn').onclick=()=>{
   if(fullScale>1.04)resetFullTransform()
   else{fullScale=1.85;fullX=0;fullY=0;applyFullTransform()}
@@ -1251,18 +1312,20 @@ if(fullStage){
     applyFullTransform()
   },{passive:false})
   fullStage.addEventListener('pointerdown',e=>{
-    fullStage.setPointerCapture(e.pointerId)
+    try{fullStage.setPointerCapture(e.pointerId)}catch{}
     fullPointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
     if(fullPointers.size===2){
+      clearTimeout(fullTapTimer)
       const pts=[...fullPointers.values()]
       fullPinchStart={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale:fullScale}
       fullDrag=null
     }else if(fullPointers.size===1){
       const now=Date.now()
-      if(now-lastFullTap<280){
+      if(now-lastFullTap<270){
+        clearTimeout(fullTapTimer)
         if(fullScale>1.04)resetFullTransform()
         else{fullScale=1.85;fullX=0;fullY=0;applyFullTransform()}
-        lastFullTap=0;return
+        lastFullTap=0;fullDrag=null;return
       }
       lastFullTap=now
       fullDrag={x:e.clientX,y:e.clientY,ox:fullX,oy:fullY,startX:e.clientX,moved:false}
@@ -1290,13 +1353,20 @@ if(fullStage){
     }
   })
   const endFullPtr=e=>{
+    const wasCleanTap=e.type==='pointerup'&&fullPointers.size===1&&fullDrag&&!fullDrag.moved
     if(fullPointers.size===1&&fullDrag&&fullScale<=1.02&&fullDrag.moved){
       const swipeX=e.clientX-fullDrag.startX
       if(Math.abs(swipeX)>54)stepFullOutfit(swipeX<0?1:-1)
     }
     fullPointers.delete(e.pointerId)
     if(fullPointers.size<2)fullPinchStart=null
-    if(fullPointers.size===0){fullDrag=null;fullStage.classList.remove('dragging')}
+    if(fullPointers.size===0){
+      fullDrag=null;fullStage.classList.remove('dragging')
+      if(wasCleanTap){
+        clearTimeout(fullTapTimer)
+        fullTapTimer=setTimeout(()=>{if(!fullView.hidden&&fullPointers.size===0)speakInFullView(false)},275)
+      }
+    }
   }
   fullStage.addEventListener('pointerup',endFullPtr)
   fullStage.addEventListener('pointercancel',endFullPtr)
@@ -1359,7 +1429,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.9 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看角色全身，按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v63.0 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看 14 套完整全身（單擊說話、雙擊放大、左右滑換裝），按 H 切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
