@@ -1,4 +1,4 @@
-const version='yui-house-v64.1'
+const version='yui-house-v65.0'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -25,7 +25,7 @@ const coreAssets=[
   "./public/character/indigo-card62.webp?v=62.7",
   "./public/character/ivory-card62.webp",
   "./public/character/stroll-card62.webp",
-  "./public/character/resort-card62.webp",
+  "./public/character/resort-card62.webp?v=65.0",
   "./public/cubism/live2dcubismcore.min.js",
   "./src/style.css?v=64.1",
   "./public/character/thumbs.js?v=35",
@@ -38,31 +38,31 @@ const coreAssets=[
   "./public/voice/letia-outfits.js?v=55.4",
   "./src/voice.js?v=62.0",
   "./public/character/miho34.js?v=35",
-  "./src/animation/dresses.js?v=62.7",
+  "./src/animation/dresses.js?v=65.0",
   "./src/animation/office.js?v=62.7",
   "./public/voice/miho.js?v=35",
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=64.1"
+  "./src/app.js?v=65.0"
 ]
 const runtimeAssets=[
   "./public/character/office-full.webp",
   "./public/character/knit-full.webp",
   "./public/character/suit-full.webp",
-  "./public/character/yukata-full.webp",
-  "./public/character/resort-full.webp",
+  "./public/character/yukata-full.webp?v=65.0",
+  "./public/character/resort-full.webp?v=65.0",
   "./public/character/guard-full.webp",
-  "./public/character/coast-full.webp",
-  "./public/character/linen-full.webp?v=63.2",
-  "./public/character/gala-full.webp",
+  "./public/character/coast-full.webp?v=65.0",
+  "./public/character/linen-full.webp?v=65.0",
+  "./public/character/gala-full.webp?v=65.0",
   "./public/character/coast.webp?v=63.0",
   "./public/character/hanabi.webp?v=63.0",
   "./public/character/shrine.webp?v=63.0",
   "./public/character/indigo48.webp?v=62.7",
   "./public/character/ivory48.webp",
   "./public/character/stroll48.webp",
-  "./public/character/resort48.webp",
+  "./public/character/resort48.webp?v=65.0",
   "./public/character/miho.js?v=17",
   "./public/character/letia.js?v=24",
   "./public/character/knit.webp",
