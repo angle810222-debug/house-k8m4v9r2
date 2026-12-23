@@ -1,4 +1,4 @@
-const version='yui-house-v64.0'
+const version='yui-house-v64.1'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -27,7 +27,7 @@ const coreAssets=[
   "./public/character/stroll-card62.webp",
   "./public/character/resort-card62.webp",
   "./public/cubism/live2dcubismcore.min.js",
-  "./src/style.css?v=64.0",
+  "./src/style.css?v=64.1",
   "./public/character/thumbs.js?v=35",
   "./src/animation/gestures.js?v=62.7",
   "./src/animation/portrait.js?v=62.8",
@@ -44,7 +44,7 @@ const coreAssets=[
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=64.0"
+  "./src/app.js?v=64.1"
 ]
 const runtimeAssets=[
   "./public/character/office-full.webp",

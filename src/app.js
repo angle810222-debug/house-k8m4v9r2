@@ -1,7 +1,7 @@
 'use strict'
 const $=s=>document.querySelector(s)
 const home=$('main'), content=$('#content'), panel=$('#panel')
-const names=['時間與日期','台灣天氣','行事曆','待辦事項','每日新聞','財經新聞','股票行情','加密貨幣','設定','全部功能','衣櫃']
+const names=['時間與日期','台灣天氣','行事曆','待辦事項','即時新聞','即時新聞','股票行情','加密貨幣','設定','全部功能','衣櫃']
 const paths=[
   'M12 2a10 10 0 1 0 .01 0M12 6v6l4 2',
   'M8 19h11a4 4 0 0 0 0-8 6 6 0 0 0-11 2 3 3 0 0 0 0 6M4 13a5 5 0 1 1 8-6M2 4l1 1M8 1v2M1 9h2',
@@ -22,7 +22,7 @@ const shirt='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cur
 const eyeOff='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg>'
 const shortLabels=['時間','天氣','行事曆','待辦','新聞','財經','股市','幣價','設定','更多','衣櫃']
 const links=(ids,short=false)=>ids.map(i=>'<button data-id="'+i+'"'+(i===10?' id="wardrobe"':i===8?' id="settings"':'')+'>'+(i===10?shirt:icon(i))+'<span>'+(short?shortLabels[i]:names[i])+'</span></button>').join('')
-const dockIds=[10,5,4,1,9]
+const dockIds=[10,4,1,9]
 $('nav').innerHTML=links(dockIds,true)
 if($('#panelDock'))$('#panelDock').innerHTML=dockIds.map(i=>'<button data-id="'+i+'">'+(i===10?shirt:icon(i))+'<span>'+shortLabels[i]+'</span></button>').join('')
 if($('#zenToggle'))$('#zenToggle').innerHTML=eyeOff
@@ -778,8 +778,8 @@ function show(id){
     case 1:weather();break
     case 2:calendar();break
     case 3:tasks();break
-    case 4:newsPanel('daily');break
-    case 5:newsPanel('finance');break
+    case 4:newsPanel();break
+    case 5:newsTabIndex=1;newsPanel();break
     case 6:stocksPanel();break
     case 7:cryptoPrices();break
     case 8:settings();break
@@ -798,9 +798,8 @@ function show(id){
           '<button data-id="0">'+icon(0)+'<span>時間與日期</span></button>'+
         '</div>'+
         '<div class="secLabel">資訊與行情</div>'+
-        '<div class="hubGrid">'+
-          '<button data-id="4">'+icon(4)+'<span>每日新聞</span></button>'+
-          '<button data-id="5">'+icon(5)+'<span>財經新聞</span></button>'+
+        '<div class="hubGrid threeCols">'+
+          '<button data-id="4">'+icon(4)+'<span>即時新聞</span></button>'+
           '<button data-id="6">'+icon(6)+'<span>股票行情</span></button>'+
           '<button data-id="7">'+icon(7)+'<span>加密貨幣</span></button>'+
         '</div>'+
@@ -1512,7 +1511,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v64.0 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看 14 套完整全身（單擊說話、雙擊放大、可換場景與純享賞圖），按 H 切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音。</p>'
+    '<p class="note">生活小屋 v64.1 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看 14 套完整全身（單擊說話、雙擊放大、可換場景與純享賞圖），按 H 切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
@@ -1641,23 +1640,19 @@ async function weather(force=false){
 }
 
 // =========================================================================
-// 2. Real-time News & Finance News (Google News TW RSS via dual-proxy fallback)
+// 2. Unified Real-time News & Finance News (static JSON via GitHub Actions)
 // =========================================================================
-const newsFeeds={
-  daily:[
-    {label:'焦點',url:'https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
-    {label:'科技',url:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
-    {label:'國際',url:'https://news.google.com/rss/headlines/section/topic/WORLD?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
-    {label:'生活',url:'https://news.google.com/rss/search?q=%E5%8F%B0%E7%81%A3+%E7%94%9F%E6%B4%BB&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'}
-  ],
-  finance:[
-    {label:'財經',url:'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
-    {label:'台股',url:'https://news.google.com/rss/search?q=%E5%8F%B0%E8%82%A1+ETF&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
-    {label:'美股',url:'https://news.google.com/rss/search?q=%E7%BE%8E%E8%82%A1+%E8%81%AF%E6%BA%96%E6%9C%83&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
-    {label:'加密',url:'https://news.google.com/rss/search?q=%E6%AF%94%E7%89%B9%E5%B9%A3+%E5%8A%A0%E5%AF%86%E8%B2%A8%E5%B9%A3&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'}
-  ]
-}
-const newsTabState={daily:0,finance:0}
+const newsTabs=[
+  {label:'焦點',feedKind:'daily',feedIdx:0,url:'https://news.google.com/rss?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
+  {label:'財經',feedKind:'finance',feedIdx:0,url:'https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
+  {label:'台股',feedKind:'finance',feedIdx:1,url:'https://news.google.com/rss/search?q=%E5%8F%B0%E8%82%A1+ETF&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
+  {label:'美股',feedKind:'finance',feedIdx:2,url:'https://news.google.com/rss/search?q=%E7%BE%8E%E8%82%A1+%E8%81%AF%E6%BA%96%E6%9C%83&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
+  {label:'加密',feedKind:'finance',feedIdx:3,url:'https://news.google.com/rss/search?q=%E6%AF%94%E7%89%B9%E5%B9%A3+%E5%8A%A0%E5%AF%86%E8%B2%A8%E5%B9%A3&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
+  {label:'科技',feedKind:'daily',feedIdx:1,url:'https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
+  {label:'國際',feedKind:'daily',feedIdx:2,url:'https://news.google.com/rss/headlines/section/topic/WORLD?hl=zh-TW&gl=TW&ceid=TW:zh-Hant'},
+  {label:'生活',feedKind:'daily',feedIdx:3,url:'https://news.google.com/rss/search?q=%E5%8F%B0%E7%81%A3+%E7%94%9F%E6%B4%BB&hl=zh-TW&gl=TW&ceid=TW:zh-Hant'}
+]
+let newsTabIndex=0
 
 function splitHeadline(raw){
   const idx=raw.lastIndexOf(' - ')
@@ -1728,18 +1723,18 @@ async function fetchRssItems(kind,tabIdx,rssUrl,force=false){
   }
 }
 
-async function newsPanel(kind,force=false){
+async function newsPanel(force=false){
   const n=seq
-  const tabs=newsFeeds[kind]
-  const tabIdx=newsTabState[kind]||0
-  const cur=tabs[tabIdx]
+  const tabIdx=newsTabIndex
+  const cur=newsTabs[tabIdx]||newsTabs[0]
   content.innerHTML=
-    '<div class="feedTop"><div class="tabs">'+tabs.map((t,i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===tabIdx)+'">'+esc(t.label)+'</button>').join('')+'</div><button class="ghost" id="refreshN">重新整理</button></div>'+
+    '<div class="feedTop"><span class="feedMeta">即時新聞 ・ 含財經與市場快訊</span><button class="ghost" id="refreshN">重新整理</button></div>'+
+    '<div class="tabs newsTabs" role="tablist">'+newsTabs.map((t,i)=>'<button data-tab="'+i+'" aria-pressed="'+(i===tabIdx)+'">'+esc(t.label)+'</button>').join('')+'</div>'+
     '<div id="feed" class="note">正在讀取即時'+esc(cur.label)+'新聞…</div>'
-  content.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{newsTabState[kind]=Number(b.dataset.tab);seq++;newsPanel(kind)})
-  $('#refreshN').onclick=()=>{seq++;newsPanel(kind,true)}
+  content.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{newsTabIndex=Number(b.dataset.tab);sfx.play('ui');seq++;newsPanel()})
+  $('#refreshN').onclick=()=>{seq++;newsPanel(true)}
   try{
-    const {value:pack,at,stale}=await cachedLoad('news:'+kind+':'+tabIdx,5*60*1000,()=>fetchRssItems(kind,tabIdx,cur.url,force),force)
+    const {value:pack,at,stale}=await cachedLoad('news:'+cur.feedKind+':'+cur.feedIdx,5*60*1000,()=>fetchRssItems(cur.feedKind,cur.feedIdx,cur.url,force),force)
     if(n!==seq)return
     const items=Array.isArray(pack)?pack:(pack?.items||[])
     const srcLabel=pack?.source||'Google 新聞 RSS'
@@ -1765,7 +1760,7 @@ async function newsPanel(kind,force=false){
     if(n!==seq)return
     const fallbackUrl=cur.url.replace('/rss','').split('?')[0]
     $('#feed').innerHTML='<div class="errBox">'+esc(describeFetchError(err,err?.status))+'</div><div class="bar"><button class="primary" id="retryN">重試</button><a class="ghost" href="'+esc(safeUrl(fallbackUrl))+'" target="_blank" rel="noopener noreferrer">直接開 Google 新聞</a></div>'
-    $('#retryN').onclick=()=>{seq++;newsPanel(kind,true)}
+    $('#retryN').onclick=()=>{seq++;newsPanel(true)}
   }
 }
 
