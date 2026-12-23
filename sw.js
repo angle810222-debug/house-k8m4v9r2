@@ -1,4 +1,4 @@
-const version='yui-house-v62.1'
+const version='yui-house-v62.2'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -40,7 +40,7 @@ const coreAssets=[
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.0",
-  "./src/app.js?v=62.1"
+  "./src/app.js?v=62.2"
 ]
 const runtimeAssets=[
   "./public/character/coast.png?v=51",

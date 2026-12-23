@@ -567,9 +567,12 @@ function closePanel(){
 }
 $('#close').onclick=closePanel
 // Mobile one-handed sheet dismissal: tap upper stage area outside the sheet, or swipe down on the sheet header.
+// Guard with composedPath() + isConnected so inner panel buttons that re-render content.innerHTML never trigger closePanel().
 home.addEventListener('click',e=>{
   if(page<0||!$('#tryView').hidden)return
-  if(e.target.closest('#panel,#tryView,header,[data-id]'))return
+  const path=e.composedPath?e.composedPath():[]
+  if(path.includes(panel)||path.includes($('#tryView'))||path.includes($('header')))return
+  if(!e.target.isConnected||e.target.closest('#panel,#tryView,header,[data-id]'))return
   closePanel()
 })
 const panelBar=$('#panel > .bar')
@@ -1179,7 +1182,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.1 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.2 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
