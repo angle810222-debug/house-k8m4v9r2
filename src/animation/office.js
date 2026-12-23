@@ -5,7 +5,7 @@ window.MihoOffice = (()=>{
   const clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x))
   const ease=x=>clamp(x)**2*(3-2*clamp(x))
   const mix=(x,y,t)=>x+t*(y-x)
-  const fabric={indigo:.30,ivory:.92,stroll:.62,office:.50,knit:.44,suit:.24,yukata:.26}
+  const fabric={indigo:.56,ivory:.92,stroll:.62,resort:.96,office:.50,knit:.44,suit:.24,yukata:.32}
   let ready
   async function pixels(src){
     let im=new Image()
@@ -465,9 +465,10 @@ window.MihoOffice = (()=>{
     panel.addEventListener('webglcontextrestored',onRestored)
     const panelCfg={
       office: [[70,86,194,82],[60,50,133,150],[.68,0,1,.034]],
-      indigo: [[70,82,184,78],[56,46,124,138],[.78,0,0,.022]],
+      indigo: [[70,84,188,80],[60,49,128,144],[.58,0,0,.032]],
       ivory:  [[70,86,182,82],[60,50,124,146],[.54,0,0,.036]],
-      stroll: [[70,86,184,82],[60,50,125,148],[.54,.85,0,.030]]
+      stroll: [[70,86,184,82],[60,50,125,148],[.54,.85,0,.030]],
+      resort: [[70,86,188,82],[61,51,128,148],[.46,0,0,.038]]
     }
     return {
       draw(ctx,source,key,m){
@@ -744,6 +745,7 @@ window.MihoOffice = (()=>{
       let rimKey='day',rimRgb='255,244,230',rimAlpha=.055
       if(room==='festival'){rimKey='fest';rimRgb='255,196,174';rimAlpha=.095+.05*Math.sin(t*1.4)**2}
       else if(room==='restaurant'){rimKey='rest';rimRgb='255,214,166';rimAlpha=.105}
+      else if(room==='beach'){rimKey='beach';rimRgb='255,248,224';rimAlpha=.09}
       else if(room==='office'){rimKey='office';rimRgb='255,212,158';rimAlpha=.085}
       else if(ph==='2'){rimKey='dusk';rimRgb='255,184,116';rimAlpha=.11}
       else if(ph==='3'){rimKey='night';rimRgb='182,208,255';rimAlpha=.08}

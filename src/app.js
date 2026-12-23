@@ -46,6 +46,7 @@ const rooms={
   restaurant:['夜景餐廳','restaurant.webp'],
   mall:['購物賣場','mall.webp'],
   coast:['海邊夕陽','coast.webp'],
+  beach:['晴空碧海沙灘','beach.webp'],
   shrine:['日式神社','shrine.webp']
 }
 const mihoRooms=['office','sakura','street'],letiaRooms=['guild','town']
@@ -58,6 +59,7 @@ const outfits=new Map([
   [15,{person:0,key:'indigo',label:'花火浴衣',layered:true,festival:true,voice:'outfit_13'}],
   [16,{person:0,key:'ivory',label:'月白禮服',layered:true,scene:'restaurant',voice:'outfit_16'}],
   [17,{person:0,key:'stroll',label:'漫步長裙',layered:true,scene:'mall',voice:'outfit_17'}],
+  [18,{person:0,key:'resort',label:'酒紅泳裝',layered:true,scene:'beach',voice:'outfit_16'}],
   [21,{person:1,key:'guard',defaultRoom:0,label:'劍王戰鬥服',line:'隊長的披掛稍微重了點。走吧，我帶路。'}],
   [22,{person:1,key:'linen',defaultRoom:1,label:'白襯衫短褲',line:'今天沒帶劍。只是想陪你走走。'}],
   [23,{person:1,key:'gala',scene:'ballroom',label:'緋紅晚禮服',line:'第一支舞，你願意陪我嗎？'}],
@@ -876,15 +878,16 @@ const costumeObserver=new MutationObserver(()=>{
 })
 function outfitRuntimeDeps(key){
   const map={
-    coast:['public/character/coast.webp?v=62.5','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
-    hanabi:['public/character/hanabi.webp?v=62.5','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
-    shrine:['public/character/shrine.webp?v=62.5','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    coast:['public/character/coast.webp?v=62.7','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    hanabi:['public/character/hanabi.webp?v=62.7','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    shrine:['public/character/shrine.webp?v=62.7','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
     guard:['public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
     linen:['public/character/linen.webp','public/character/letia.js?v=24'],
     gala:['public/character/gala.webp','public/character/letia.js?v=24'],
-    indigo:['public/character/indigo48.webp'],
+    indigo:['public/character/indigo48.webp?v=62.7'],
     ivory:['public/character/ivory48.webp'],
     stroll:['public/character/stroll48.webp'],
+    resort:['public/character/resort48.webp'],
     knit:['public/character/knit.webp','public/character/miho.js?v=17'],
     suit:['public/character/suit.webp','public/character/miho.js?v=17'],
     yukata:['public/character/yukata.webp','public/character/miho.js?v=17']
@@ -1017,12 +1020,13 @@ function wardrobe(person=outfits.get(data.outfit).person){
     b.append(thumb,label)
     thumb.className='guestThumb'
     const hasCard51=key==='coast'||key==='hanabi'||key==='shrine'
+    const cardVer=(key==='indigo'||key==='hanabi'||key==='shrine')?'?v=62.7':''
     if(window.MihoDresses.has(key)){
-      // Instant pre-baked 2x WebP card (~35-48 KB) replaces 16 MB runtime PNG decode & works offline.
-      thumb.style.backgroundImage='url("public/character/'+key+'-card62.webp")'
+      // Instant pre-baked 2x WebP card (~35-55 KB) replaces 16 MB runtime PNG decode & works offline.
+      thumb.style.backgroundImage='url("public/character/'+key+'-card62.webp'+cardVer+'")'
     }else if(hasCard51){
       thumb.classList.add('fullThumb')
-      thumb.style.backgroundImage='url("public/character/'+key+'-card51.webp")'
+      thumb.style.backgroundImage='url("public/character/'+key+'-card51.webp'+cardVer+'")'
     }else thumb.style.backgroundImage='url('+window.lookThumbs[key]+')'
     if(!navigator.onLine){
       isOutfitCached(key).then(cached=>{
@@ -1064,12 +1068,13 @@ function wardrobe(person=outfits.get(data.outfit).person){
         full.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5"/><circle cx="12" cy="8" r="2"/><path d="M8 17v-2a4 4 0 0 1 8 0v2"/></svg>全身預覽'
         full.onclick=()=>showFullDress(selected)
       }
-      if(selected.scene){
+      const bannerScene=selected.scene||(selected.festival?'festival':null)
+      if(bannerScene){
         const row=document.createElement('div')
         row.className='costumeScene'
-        row.style.backgroundImage='linear-gradient(90deg,#30192cbb,#30192c44),url("public/room/'+rooms[selected.scene][1]+'")'
+        row.style.backgroundImage='linear-gradient(90deg,#30192cbb,#30192c44),url("public/room/'+rooms[bannerScene][1]+'")'
         const title=document.createElement('strong')
-        title.textContent=rooms[selected.scene][0]
+        title.textContent=rooms[bannerScene][0]
         if(full)row.append(title,full)
         else{
           const badge=document.createElement('span')
@@ -1221,7 +1226,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.6 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.7 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}

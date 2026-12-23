@@ -1,5 +1,5 @@
 window.MihoDresses=(()=>{
-  const sources={indigo:['indigo48',1774],ivory:['ivory48',2048],stroll:['stroll48',2048]}
+  const sources={indigo:['indigo48',1774,'?v=62.7'],ivory:['ivory48',2048,''],stroll:['stroll48',2048,''],resort:['resort48',2048,'']}
   const cache=new Map(),thumbs=new Map(),necklines=new WeakMap()
   const W=887,H=1774
   // White blouse reference in the 887 × 1774 drawing. Each row specifies
@@ -9,9 +9,10 @@ window.MihoDresses=(()=>{
     knit:   [[286,1,0,0],[326,1.033,3,0],[442,1.045,5,0],[573,1.012,5,1],[746,1,3,0]],
     suit:   [[286,1,0,0],[326,.982,2,0],[448,1.025,2,0],[568,1.006,1,0],[746,1,1,0]],
     yukata: [[286,1,0,0],[326,1.015,0,0],[430,1.018,1,-6],[550,1,2,-7],[746,1,0,0]],
-    indigo: [[286,1,0,0],[326,.99,-3,0],[448,1.045,-1,-8],[535,1.03,0,-10],[605,1.0,0,-6],[746,.995,0,-2],[840,1,0,0]],
+    indigo: [[286,1,0,0],[326,.99,-3,0],[448,1.092,-1,-11],[535,1.072,0,-11],[605,1.015,0,-6],[746,.995,0,-2],[840,1,0,0]],
     ivory:  [[286,1,0,0],[326,.965,-2,0],[445,1.11,0,-14],[525,1.095,0,-14],[590,1.04,0,2],[680,1.02,0,0],[760,1,0,0]],
-    stroll: [[286,1,0,0],[326,.965,-1,0],[440,1.105,0,-14],[520,1.08,0,-14],[590,1.025,1,4],[680,1.01,0,0],[760,1,0,0]]
+    stroll: [[286,1,0,0],[326,.965,-1,0],[440,1.105,0,-14],[520,1.08,0,-14],[590,1.025,1,4],[680,1.01,0,0],[760,1,0,0]],
+    resort: [[286,1,0,0],[326,.985,-1,0],[445,1.06,0,-10],[525,1.05,0,-10],[590,1.02,0,0],[680,1.01,0,0],[760,1,0,0]]
   }
   function fit(rows,y){
     let i=1
@@ -118,9 +119,9 @@ window.MihoDresses=(()=>{
     ctx.putImageData(portrait,left,0)
   }
   async function prepare(key,preview=false){
-    const [file,expected]=sources[key]
+    const [file,expected,ver='']=sources[key]
     const im=new Image()
-    im.src='public/character/'+file+'.webp'
+    im.src='public/character/'+file+'.webp'+ver
     await im.decode()
     if(im.naturalWidth!==expected||Math.abs(im.naturalHeight-expected*2)>1)throw Error('服裝尺寸不符')
     const full=document.createElement('canvas')
@@ -212,6 +213,7 @@ window.MihoDresses=(()=>{
     dress.still=()=>still??=fitStill(full,profiles[key],width,height,offset,reg)
     const detailsByKey={
       ivory:[[415,300,65,64]],stroll:[[423,295,56,62]],
+      resort:[[415,298,65,66]],
       indigo:[[327,593,83,106],[468,592,80,101]]
     }
     if(detailsByKey[key])dress.swing=amount=>{

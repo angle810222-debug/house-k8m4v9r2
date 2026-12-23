@@ -81,6 +81,7 @@ window.createRoomAmbience=(()=>{
   'use strict'
   const profiles={
     coast:      {type:'bandpass',freq:320,q:.72,lfoHz:.12,lfoDepth:175,vol:.034,accent:'surf'},
+    beach:      {type:'bandpass',freq:360,q:.70,lfoHz:.11,lfoDepth:185,vol:.032,accent:'surf'},
     festival:   {type:'lowpass', freq:460,q:.65,lfoHz:.08,lfoDepth:110,vol:.026,accent:'festival'},
     shrine:     {type:'bandpass',freq:520,q:.95,lfoHz:.10,lfoDepth:160,vol:.024,accent:'chime'},
     office:     {type:'lowpass', freq:260,q:.65,lfoHz:.08,lfoDepth:35, vol:.016,accent:'none'},

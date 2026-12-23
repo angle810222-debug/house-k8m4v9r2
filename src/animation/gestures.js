@@ -91,18 +91,19 @@ window.secondaryMotion=function(miho=false){
 window.createTorsoMotion=(()=>{
   const profiles={
     coast:  [1.08,11.8,.34,.16], // swimsuit: most supple, buoyant natural bounce
+    resort: [1.08,11.8,.34,.16], // Miho resort swimsuit: buoyant natural bounce
     ivory:  [0.96,12.6,.38,.24], // satin evening gown: graceful weight, waist belt strictly isolated
     gala:   [0.92,13.0,.39,.28], // crimson evening gown: smooth satin poise
     knit:   [0.94,12.8,.40,.28], // soft knitwear: warm cozy elasticity
     linen:  [0.88,13.8,.42,.34], // light cotton shirt: crisp fabric with natural rebound
     office: [0.84,14.0,.42,.36], // fitted blouse + ID lanyard protection
     stroll: [0.82,14.2,.43,.38], // casual dress + crossbody strap protection
+    indigo: [0.80,14.2,.43,.38], // open-collar indigo yukata: relaxed supple drape
+    hanabi: [0.78,14.4,.44,.40], // open-collar hanabi yukata: relaxed supple drape
+    shrine: [0.78,14.4,.44,.40], // open-collar miko top: supple freedom above obi
     guard:  [0.64,16.0,.50,.50], // structured battle uniform + center zipper pinned
-    shrine: [0.58,16.4,.52,.52], // miko kimono top: firm layered fabric
     suit:   [0.58,16.6,.54,.54], // tailored blazer: structured lapel & buttons protected
-    hanabi: [0.52,17.0,.56,.58], // yukata + obi wrap: modest natural weight shift
-    indigo: [0.52,17.2,.56,.58], // indigo yukata + obi wrap
-    yukata: [0.50,17.4,.58,.60]  // sakura yukata + obi wrap
+    yukata: [0.58,16.4,.52,.52]  // sakura yukata + obi wrap
   }
   const fallbackProfile=[.84,14.0,.42,.36]
   function axis(){return {pos:0,velocity:0,target:0}}

@@ -416,6 +416,9 @@ body[data-room="town"] main:after{background:linear-gradient(#1c192d8f,transpare
 body[data-room="coast"] main #room{filter:none;background-position:center}
 body[data-room="coast"] main #light{background:radial-gradient(ellipse at 54% 38%,rgba(255,176,102,.18),transparent 58%),linear-gradient(0deg,rgba(122,42,46,.24),transparent 58%)}
 body[data-room="coast"] main canvas{filter:brightness(.93) sepia(.11) saturate(1.08)}
+body[data-room="beach"] main #room{filter:none;background-position:center}
+body[data-room="beach"] main #light{background:radial-gradient(ellipse at 28% 36%,rgba(255,250,224,.18),transparent 54%),linear-gradient(180deg,rgba(46,158,238,.08),transparent 42%,rgba(255,232,172,.10))}
+body[data-room="beach"] main:after{background:linear-gradient(#1234565e,transparent 22%,transparent 72%,#2b201655)}
 body[data-room="coast"] main:after,body[data-room="shrine"] main:after{background:linear-gradient(#21152b9e,transparent 23%,transparent 70%,#3212295c)}
 .looks.letiaWardrobe{gap:5px 8px}
 .looks.letiaWardrobe button{padding:1px 1px 2px;font-size:clamp(11px,3.2vw,14px)}

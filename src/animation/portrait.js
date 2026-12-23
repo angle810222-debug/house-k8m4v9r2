@@ -190,7 +190,7 @@ window.createPortrait=rig=>{
       gl_FragColor=c*opacity;
     }`
   const sternumPin={
-    suit:.78,yukata:.76,hanabi:.74,shrine:.76,
+    suit:.78,yukata:.72,hanabi:.50,shrine:.52,
     guard:.76,linen:.64,gala:.48,knit:.42,coast:.28
   }
   function computeChestWeights(rest,key){
