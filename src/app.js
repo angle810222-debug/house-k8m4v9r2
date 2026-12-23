@@ -22,7 +22,7 @@ const shirt='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cur
 const eyeOff='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg>'
 const shortLabels=['時間','天氣','行事曆','待辦','新聞','財經','股市','幣價','設定','更多','衣櫃']
 const links=(ids,short=false)=>ids.map(i=>'<button data-id="'+i+'"'+(i===10?' id="wardrobe"':i===8?' id="settings"':'')+'>'+(i===10?shirt:icon(i))+'<span>'+(short?shortLabels[i]:names[i])+'</span></button>').join('')
-$('nav').innerHTML=links([10,1,3,2,9,8],true)
+$('nav').innerHTML=links([10,5,4,1,9],true)
 if($('#zenToggle'))$('#zenToggle').innerHTML=eyeOff
 $('#close').innerHTML=icon(10)
 
@@ -767,7 +767,7 @@ function show(id){
         '</div>'+
         '<div class="hubFoot">'+
           '<button data-id="10">'+shirt+'<span>衣櫃造型</span></button>'+
-          '<button data-id="8">'+icon(8)+'<span>系統設定</span></button>'+
+          '<button data-id="8" id="settings">'+icon(8)+'<span>系統設定</span></button>'+
         '</div>'
       break
     }
@@ -1182,7 +1182,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.2 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.3 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}

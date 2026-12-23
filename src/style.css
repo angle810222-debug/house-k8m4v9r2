@@ -80,11 +80,9 @@ nav button#wardrobe{background:linear-gradient(145deg,rgba(206,74,104,.58),rgba(
 main[data-character="letia"] nav button#wardrobe{background:linear-gradient(145deg,rgba(168,46,66,.64),rgba(104,26,44,.56));border-color:rgba(255,224,174,.58)}
 nav svg{width:19px;height:19px;color:#fff4ec}
 nav button[data-id="1"] svg{color:#ffd27d}
-nav button[data-id="3"] svg{color:#8be4d6}
-nav button[data-id="2"] svg{color:#ffb3c6}
+nav button[data-id="4"] svg{color:#9ad4ff}
+nav button[data-id="5"] svg{color:#e6c4ff}
 nav button[data-id="9"] svg{color:#c9d9ff}
-.grid button{flex:1;font-size:12.5px;font-weight:600;display:grid;justify-items:center;align-content:center;gap:5px}
-.grid svg{width:26px;height:26px;color:var(--rose)}
 /* Frameless cinematic bottom subtitle area */
 #talkArea{container-type:inline-size;position:absolute;bottom:calc(var(--bottom) + 6px);left:4.5%;right:4.5%;z-index:3;transition:transform .42s cubic-bezier(.2,.8,.2,1),opacity .26s}
 #speech,#actions{position:relative;width:100%}
