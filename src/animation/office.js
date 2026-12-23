@@ -788,7 +788,7 @@ window.MihoOffice = (()=>{
     async function swapOutfit(nextKey){
       const request=++generation
       const costumes=window.MihoDresses
-      const tailored=['knit','suit'].includes(nextKey)
+      const tailored=['knit','suit','yukata'].includes(nextKey)
       const current=()=>!dead&&request===generation
       try{
         const [images,texture]=await Promise.all([
