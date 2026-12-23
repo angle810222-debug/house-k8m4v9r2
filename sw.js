@@ -1,4 +1,4 @@
-const version='yui-house-v62.8'
+const version='yui-house-v62.8b'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -30,7 +30,7 @@ const coreAssets=[
   "./src/style.css?v=62.8",
   "./public/character/thumbs.js?v=35",
   "./src/animation/gestures.js?v=62.7",
-  "./src/animation/portrait.js?v=62.7",
+  "./src/animation/portrait.js?v=62.8",
   "./src/animation/scarlet.js?v=62.7",
   "./src/animation/miho.js?v=61.3",
   "./public/voice/letia.js?v=35",
@@ -62,8 +62,8 @@ const runtimeAssets=[
   "./public/character/suit.webp",
   "./public/character/yukata.webp",
   "./public/character/guard.js?v=33.1",
-  "./public/character/linen.webp",
-  "./public/character/gala.webp",
+  "./public/character/linen.webp?v=62.8",
+  "./public/character/gala.webp?v=62.8",
   "./public/voice/letia-lines-extra.js?v=28"
 ]
 const toScopeHref=rel=>new URL(rel,self.registration.scope).href

@@ -4,7 +4,7 @@
 window.costumeArt=Object.create(null)
 // The original PNGs have another 256 rows below the portrait viewport.
 for(const key of ['knit','suit','yukata','linen','gala']){
-  window.costumeArt[key]='public/character/'+key+'.webp'
+  window.costumeArt[key]='public/character/'+key+'.webp'+(key==='linen'||key==='gala'?'?v=62.8':'')
 }
 function portraitDensity(height){
   // Cap effective DPR before computing viewport pixels so 3x iPhone Safari never oversamples canvas memory.
