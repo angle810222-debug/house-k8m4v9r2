@@ -1,4 +1,4 @@
-const version='yui-house-v62.5'
+const version='yui-house-v62.6'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -7,10 +7,12 @@ const coreAssets=[
   "./manifest.webmanifest",
   "./public/icon192.png",
   "./public/icon512.png",
+  "./public/room/office.webp",
   "./public/room/sakura.webp",
   "./public/room/street.webp",
   "./public/room/guild.jpg",
   "./public/room/town.jpg",
+  "./public/room/ballroom.webp",
   "./public/room/festival.jpg",
   "./public/room/restaurant.webp",
   "./public/room/mall.webp",
@@ -23,10 +25,10 @@ const coreAssets=[
   "./public/character/ivory-card62.webp",
   "./public/character/stroll-card62.webp",
   "./public/cubism/live2dcubismcore.min.js",
-  "./src/style.css?v=62.4",
+  "./src/style.css?v=62.6",
   "./public/character/thumbs.js?v=35",
   "./src/animation/gestures.js?v=62.0",
-  "./src/animation/portrait.js?v=62.5",
+  "./src/animation/portrait.js?v=62.6",
   "./src/animation/scarlet.js?v=62.5",
   "./src/animation/miho.js?v=61.3",
   "./public/voice/letia.js?v=35",
@@ -35,12 +37,12 @@ const coreAssets=[
   "./src/voice.js?v=62.0",
   "./public/character/miho34.js?v=35",
   "./src/animation/dresses.js?v=62.5",
-  "./src/animation/office.js?v=62.0",
+  "./src/animation/office.js?v=62.6",
   "./public/voice/miho.js?v=35",
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
-  "./src/sfx.js?v=62.0",
-  "./src/app.js?v=62.5"
+  "./src/sfx.js?v=62.6",
+  "./src/app.js?v=62.6"
 ]
 const runtimeAssets=[
   "./public/character/coast.webp?v=62.5",

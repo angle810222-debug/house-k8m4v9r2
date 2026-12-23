@@ -36,29 +36,31 @@ for(let i=0;i<14;i++){
 
 const config={dialogue:null}
 const rooms={
+  office:['都會辦公室','office.webp'],
   sakura:['櫻花小屋','sakura.webp'],
   street:['放學街道','street.webp'],
   guild:['冒險者公會','guild.jpg'],
   town:['城鎮街道','town.jpg'],
+  ballroom:['星夜宴會廳','ballroom.webp'],
   festival:['夏祭煙火','festival.jpg'],
   restaurant:['夜景餐廳','restaurant.webp'],
   mall:['購物賣場','mall.webp'],
   coast:['海邊夕陽','coast.webp'],
   shrine:['日式神社','shrine.webp']
 }
-const mihoRooms=['sakura','street'],letiaRooms=['guild','town']
+const mihoRooms=['office','sakura','street'],letiaRooms=['guild','town']
 const people=['綾瀨美穗','雷緹雅']
 const outfits=new Map([
-  [14,{person:0,key:'office',layered:true,label:'白襯衫',line:'辛苦了。我旁邊的位置，幫你留著喔。'}],
-  [11,{person:0,key:'knit',label:'暖杏針織衫',line:'這件毛衣好暖。要一起喝杯熱可可嗎？'}],
-  [12,{person:0,key:'suit',label:'深藍西裝',line:'會議提早結束了！多出來的時間就留給你。'}],
+  [14,{person:0,key:'office',layered:true,defaultRoom:0,label:'白襯衫',line:'辛苦了。我旁邊的位置，幫你留著喔。'}],
+  [11,{person:0,key:'knit',defaultRoom:1,label:'暖杏針織衫',line:'這件毛衣好暖。要一起喝杯熱可可嗎？'}],
+  [12,{person:0,key:'suit',defaultRoom:0,label:'深藍西裝',line:'會議提早結束了！多出來的時間就留給你。'}],
   [13,{person:0,key:'yukata',festival:true,label:'櫻花浴衣',line:'腰帶上的小花是我挑的。一起去看煙火吧！'}],
   [15,{person:0,key:'indigo',label:'花火浴衣',layered:true,festival:true,voice:'outfit_13'}],
   [16,{person:0,key:'ivory',label:'月白禮服',layered:true,scene:'restaurant',voice:'outfit_16'}],
   [17,{person:0,key:'stroll',label:'漫步長裙',layered:true,scene:'mall',voice:'outfit_17'}],
-  [21,{person:1,key:'guard',label:'劍王戰鬥服',line:'隊長的披掛稍微重了點。走吧，我帶路。'}],
-  [22,{person:1,key:'linen',label:'白襯衫短褲',line:'今天沒帶劍。只是想陪你走走。'}],
-  [23,{person:1,key:'gala',label:'緋紅晚禮服',line:'第一支舞，你願意陪我嗎？'}],
+  [21,{person:1,key:'guard',defaultRoom:0,label:'劍王戰鬥服',line:'隊長的披掛稍微重了點。走吧，我帶路。'}],
+  [22,{person:1,key:'linen',defaultRoom:1,label:'白襯衫短褲',line:'今天沒帶劍。只是想陪你走走。'}],
+  [23,{person:1,key:'gala',scene:'ballroom',label:'緋紅晚禮服',line:'第一支舞，你願意陪我嗎？'}],
   [24,{person:1,key:'coast',label:'黑曜海岸',scene:'coast',line:window.letiaOutfitTakes.outfit_24.zh}],
   [25,{person:1,key:'hanabi',label:'緋紅花火',scene:'festival',line:window.letiaOutfitTakes.outfit_25.zh}],
   [26,{person:1,key:'shrine',label:'神樂劍姬',scene:'shrine',line:window.letiaOutfitTakes.outfit_26.zh}]
@@ -909,11 +911,13 @@ async function isOutfitCached(key){
     return true
   }catch{return true}
 }
-async function wear(i){
+async function wear(i,keepRoom=false){
   if(!outfits.has(i))return false
   const tok=++wearToken
   const prevPerson=currentPerson
   const outfit=outfits.get(i)
+  const roomKey=outfit.person===0?'room':'letiaRoom'
+  const prevRoomPref=data[roomKey]
   if(data.spoken){
     if(outfit.person===0)mihoVoice.prepare?.(outfit.voice||(outfit.layered?'greet_'+taiwanPeriod(Date.now()):'outfit_'+i))
     else voice.unlock?.()
@@ -945,6 +949,7 @@ async function wear(i){
     if(previewOutfit!==null){try{history.replaceState(null,'',location.href.split('#')[0])}catch{}}
     previewOutfit=null
     data.outfit=i
+    if(!keepRoom&&outfit.defaultRoom!==undefined)data[roomKey]=outfit.defaultRoom
     lastStableOutfit=i
     save()
     sfx.play('outfit')
@@ -954,6 +959,7 @@ async function wear(i){
   }else{
     // Cross-character switch: mount target character and roll back cleanly to lastStableOutfit if load fails.
     data.outfit=i
+    if(!keepRoom&&outfit.defaultRoom!==undefined)data[roomKey]=outfit.defaultRoom
     scene()
     const res=await actor?.ready
     if(tok!==wearToken)return false
@@ -961,6 +967,7 @@ async function wear(i){
     if(!ok){
       clearTimeout(observerTimeout);costumeObserver.disconnect();pendingOutfitKey=null
       data.outfit=lastStableOutfit
+      data[roomKey]=prevRoomPref
       scene()
       if($('#outfit'))$('#outfit').value=String(data.outfit)
       showToast('「'+outfit.label+'」尚未下載至離線快取，請連線後再切換。')
@@ -1009,10 +1016,11 @@ function wardrobe(person=outfits.get(data.outfit).person){
     b.setAttribute('aria-pressed',String(data.outfit===i))
     b.append(thumb,label)
     thumb.className='guestThumb'
+    const hasCard51=key==='coast'||key==='hanabi'||key==='shrine'
     if(window.MihoDresses.has(key)){
       // Instant pre-baked 2x WebP card (~35-48 KB) replaces 16 MB runtime PNG decode & works offline.
       thumb.style.backgroundImage='url("public/character/'+key+'-card62.webp")'
-    }else if(outfit.scene){
+    }else if(hasCard51){
       thumb.classList.add('fullThumb')
       thumb.style.backgroundImage='url("public/character/'+key+'-card51.webp")'
     }else thumb.style.backgroundImage='url('+window.lookThumbs[key]+')'
@@ -1045,22 +1053,32 @@ function wardrobe(person=outfits.get(data.outfit).person){
   if(person===0)looks.classList.add('fourLooks','mihoWardrobe')
   else looks.classList.add('letiaWardrobe')
   const selected=outfits.get(data.outfit)
+  const selectedHasFull=selected.key==='coast'||selected.key==='hanabi'||selected.key==='shrine'||window.MihoDresses.has(selected.key)
   if(selected.person===person){
-    if(selected.scene||window.MihoDresses.has(selected.key)){
-      const full=document.createElement('button')
-      full.className='fullDress'
-      full.setAttribute('aria-label','查看'+selected.label+'全身立繪')
-      full.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5"/><circle cx="12" cy="8" r="2"/><path d="M8 17v-2a4 4 0 0 1 8 0v2"/></svg>全身預覽'
-      full.onclick=()=>showFullDress(selected)
+    if(selected.scene||selectedHasFull){
+      let full=null
+      if(selectedHasFull){
+        full=document.createElement('button')
+        full.className='fullDress'
+        full.setAttribute('aria-label','查看'+selected.label+'全身立繪')
+        full.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5"/><circle cx="12" cy="8" r="2"/><path d="M8 17v-2a4 4 0 0 1 8 0v2"/></svg>全身預覽'
+        full.onclick=()=>showFullDress(selected)
+      }
       if(selected.scene){
         const row=document.createElement('div')
         row.className='costumeScene'
         row.style.backgroundImage='linear-gradient(90deg,#30192cbb,#30192c44),url("public/room/'+rooms[selected.scene][1]+'")'
         const title=document.createElement('strong')
         title.textContent=rooms[selected.scene][0]
-        row.append(title,full)
+        if(full)row.append(title,full)
+        else{
+          const badge=document.createElement('span')
+          badge.className='sceneBadge'
+          badge.textContent='專屬場景'
+          row.append(title,badge)
+        }
         content.append(row)
-      }else looks.append(full)
+      }else if(full)looks.append(full)
     }
   }
   const lockedScene=selected.person===person&&(selected.scene||selected.festival)
@@ -1069,7 +1087,7 @@ function wardrobe(person=outfits.get(data.outfit).person){
     const prefKey=person===0?'room':'letiaRoom'
     const fallbackOutfit=person===0?14:21
     const scenes=document.createElement('div')
-    scenes.className='sceneChoices'
+    scenes.className='sceneChoices'+(roomList.length===3?' threeScenes':'')
     scenes.setAttribute('role','group')
     scenes.setAttribute('aria-label',people[person]+'的背景')
     roomList.forEach((key,i)=>{
@@ -1081,7 +1099,7 @@ function wardrobe(person=outfits.get(data.outfit).person){
         const prevRoom=data[prefKey]
         data[prefKey]=i
         if(outfits.get(data.outfit).person!==person){
-          const ok=await wear(fallbackOutfit)
+          const ok=await wear(fallbackOutfit,true)
           if(!ok){data[prefKey]=prevRoom;return}
         }else{
           updateRoom();save()
@@ -1203,7 +1221,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.5 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.6 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}

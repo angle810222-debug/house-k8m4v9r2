@@ -742,8 +742,9 @@ window.MihoOffice = (()=>{
       // Scene-aware silhouette-masked atmospheric rim light using cached gradient stamps.
       const room=document.body.dataset.room||'',ph=mainEl?.dataset.phase||''
       let rimKey='day',rimRgb='255,244,230',rimAlpha=.055
-      if(room==='festival'){rimKey='fest';rimRgb='255,196,174';rimAlpha=.07+.045*Math.sin(t*1.4)**2}
-      else if(room==='restaurant'){rimKey='rest';rimRgb='255,214,166';rimAlpha=.085}
+      if(room==='festival'){rimKey='fest';rimRgb='255,196,174';rimAlpha=.095+.05*Math.sin(t*1.4)**2}
+      else if(room==='restaurant'){rimKey='rest';rimRgb='255,214,166';rimAlpha=.105}
+      else if(room==='office'){rimKey='office';rimRgb='255,212,158';rimAlpha=.085}
       else if(ph==='2'){rimKey='dusk';rimRgb='255,184,116';rimAlpha=.11}
       else if(ph==='3'){rimKey='night';rimRgb='182,208,255';rimAlpha=.08}
       ctx.save()

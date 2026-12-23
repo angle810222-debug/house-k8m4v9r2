@@ -375,8 +375,11 @@ window.createPortrait=rig=>{
       if(chinShadow)gl.uniform1f(chinShadow,Math.max(0,Math.min(1,.35+(pose.nod||0)*.018)))
       if(rimLight){
         const room=document.body.dataset.room||'',ph=mainEl?.dataset.phase||''
-        if(room==='festival')gl.uniform4f(rimLight,1,.72+.15*Math.sin(t*1.9),.68+.18*Math.cos(t*1.3),.12+.08*Math.sin(t*1.4)**2)
-        else if(room==='coast'||ph==='2')gl.uniform4f(rimLight,1,.76,.46,.14)
+        if(room==='festival')gl.uniform4f(rimLight,1,.72+.15*Math.sin(t*1.9),.68+.18*Math.cos(t*1.3),.13+.08*Math.sin(t*1.4)**2)
+        else if(room==='coast')gl.uniform4f(rimLight,1,.74,.44,.17)
+        else if(room==='ballroom')gl.uniform4f(rimLight,1,.84,.58,.15)
+        else if(room==='shrine')gl.uniform4f(rimLight,1,.88,.72,.10)
+        else if(ph==='2')gl.uniform4f(rimLight,1,.76,.46,.14)
         else if(room==='guild')gl.uniform4f(rimLight,1,.81,.52,.12)
         else if(ph==='3')gl.uniform4f(rimLight,.76,.84,1,.1)
         else gl.uniform4f(rimLight,1,.96,.91,.075)

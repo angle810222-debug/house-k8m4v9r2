@@ -375,19 +375,29 @@ label{cursor:pointer}
  .marketMove,.marketRegion{font-size:12px}
 }
 
-/* Letia's lamplit hall and the riverside festival have their own lighting. */
+/* Scene-specific atmospheric lighting, color grading & shallow DOF fusion (v62.6). */
+body[data-room="office"] [data-phase="3"] #room{filter:brightness(.68) saturate(.88)}
+body[data-room="office"] main #light{background:radial-gradient(ellipse at 72% 42%,rgba(255,196,124,.12),transparent 56%),linear-gradient(180deg,rgba(24,20,38,.12),transparent 32%)}
 body[data-room="guild"] [data-phase="3"] #room{filter:brightness(.79) saturate(.97)}
 body[data-room="guild"] [data-phase="3"] #light{background:radial-gradient(ellipse at 32% 38%,#ffc34a22,transparent 62%),linear-gradient(145deg,#220f2322,#2b1b3766)}
+body[data-room="ballroom"] main #room{filter:brightness(.94) contrast(1.03);background-position:center 38%}
+body[data-room="ballroom"] main #light{background:radial-gradient(ellipse at 72% 14%,rgba(255,214,138,.20),transparent 52%),radial-gradient(ellipse at 32% 36%,rgba(128,162,255,.12),transparent 50%),linear-gradient(0deg,rgba(42,14,28,.22),transparent 55%)}
+body[data-room="ballroom"] main canvas{filter:brightness(.94) sepia(.06) saturate(1.04)}
+body[data-room="ballroom"] main:after{background:linear-gradient(#16122c88,transparent 22%,transparent 66%,rgba(26,10,20,.62))}
 body[data-room="festival"] main #room{filter:none;background-position:center top}
-body[data-room="festival"] main #light{background:none}
+body[data-room="festival"] main #light{background:radial-gradient(ellipse at 50% 82%,rgba(255,168,112,.14),transparent 56%),linear-gradient(180deg,rgba(18,14,42,.18),transparent 36%)}
+body[data-room="festival"] main canvas{filter:brightness(.89) sepia(.05) saturate(1.04)}
 body[data-room="restaurant"] main #room{filter:none;background-position:22% center}
-body[data-room="restaurant"] main #light{background:linear-gradient(0deg,#4e1d3226,transparent 54%)}
-body[data-room="mall"] main #room{filter:saturate(.92) brightness(.94)}
-body[data-room="mall"] main #light{background:linear-gradient(0deg,#572e521f,transparent 65%)}
+body[data-room="restaurant"] main #light{background:radial-gradient(ellipse at 52% 45%,rgba(255,204,138,.14),transparent 56%),linear-gradient(0deg,#4e1d322b,transparent 54%)}
+body[data-room="restaurant"] main canvas{filter:brightness(.93) sepia(.07) saturate(1.03)}
+body[data-room="mall"] main #room{filter:blur(1.8px) saturate(.90) brightness(.85) contrast(1.04);transform:scale(1.025)}
+body[data-room="mall"] main #light{background:linear-gradient(0deg,#44243e26,transparent 65%)}
 body[data-room="mall"] main:after{background:linear-gradient(#231932ae,transparent 24%,transparent 68%,#40223277)}
-body[data-room="festival"] main canvas{filter:brightness(.96) saturate(.98)}
+body[data-room="shrine"] main #room{filter:blur(1.3px) saturate(.82) brightness(.92);transform:scale(1.02)}
+body[data-room="shrine"] main #light{background:linear-gradient(180deg,rgba(28,16,32,.14),transparent 42%,rgba(34,12,24,.18))}
 body[data-room="town"] main:after{background:linear-gradient(#1c192d8f,transparent 23%,transparent 68%,#40142277)}
 .sceneChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.sceneChoices.threeScenes{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .sceneChoices button{position:relative;display:flex;align-items:end;justify-content:center;height:clamp(56px,9vh,82px);padding:6px 2px;border-radius:14px;border:1.5px solid rgba(255,232,226,.28);background-size:cover;background-position:center 49%;font-size:13.5px;color:#fff9f5;text-shadow:0 1px 6px rgba(10,3,8,.88);font-weight:600;box-shadow:0 4px 16px rgba(8,3,10,.36)}
 .sceneChoices button[aria-pressed=true]{border-color:var(--rose);box-shadow:0 0 0 1px rgba(240,114,144,.42),0 6px 18px rgba(210,66,102,.32)}
 .sceneChoices button[aria-pressed=true]:before{content:'✓';position:absolute;top:5px;right:5px;width:20px;line-height:20px;font-size:11.5px;background:linear-gradient(135deg,#f47d99,#c94265);border-radius:50%;box-shadow:0 2px 6px rgba(10,3,8,.42)}
@@ -404,7 +414,8 @@ body[data-room="town"] main:after{background:linear-gradient(#1c192d8f,transpare
 
 /* Six Letia outfits, two rows. Keep the current scene and the full-length view together. */
 body[data-room="coast"] main #room{filter:none;background-position:center}
-body[data-room="coast"] main #light{background:linear-gradient(0deg,#74272c28,transparent 56%)}
+body[data-room="coast"] main #light{background:radial-gradient(ellipse at 54% 38%,rgba(255,176,102,.18),transparent 58%),linear-gradient(0deg,rgba(122,42,46,.24),transparent 58%)}
+body[data-room="coast"] main canvas{filter:brightness(.93) sepia(.11) saturate(1.08)}
 body[data-room="coast"] main:after,body[data-room="shrine"] main:after{background:linear-gradient(#21152b9e,transparent 23%,transparent 70%,#3212295c)}
 .looks.letiaWardrobe{gap:5px 8px}
 .looks.letiaWardrobe button{padding:1px 1px 2px;font-size:clamp(11px,3.2vw,14px)}
@@ -415,6 +426,7 @@ body[data-room="coast"] main:after,body[data-room="shrine"] main:after{backgroun
 .costumeScene{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 9px 4px 15px;background-size:cover;background-position:center 42%;color:white;border-radius:14px;border:1px solid rgba(255,232,226,.24);font-size:14.5px}
 .costumeScene strong{text-shadow:0 1px 5px #1a0712}
 .costumeScene button{display:flex;align-items:center;gap:5px;justify-content:center;background:rgba(24,13,22,.72);color:#fff4ef;border:1px solid rgba(255,224,218,.34);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;padding:7px 12px;font-weight:600;font-size:12.5px}
+.costumeScene .sceneBadge{padding:5px 11px;border-radius:18px;font-size:12px;font-weight:600;color:#ffe6b8;background:rgba(24,13,22,.64);border:1px solid rgba(246,204,136,.36);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .costumeScene svg{width:16px;height:16px;color:#ffb8c8}
 
 @media (max-height:650px) and (orientation:portrait){

@@ -83,10 +83,12 @@ window.createRoomAmbience=(()=>{
     coast:      {type:'bandpass',freq:320,q:.72,lfoHz:.12,lfoDepth:175,vol:.034,accent:'surf'},
     festival:   {type:'lowpass', freq:460,q:.65,lfoHz:.08,lfoDepth:110,vol:.026,accent:'festival'},
     shrine:     {type:'bandpass',freq:520,q:.95,lfoHz:.10,lfoDepth:160,vol:.024,accent:'chime'},
+    office:     {type:'lowpass', freq:260,q:.65,lfoHz:.08,lfoDepth:35, vol:.016,accent:'none'},
     sakura:     {type:'bandpass',freq:480,q:.85,lfoHz:.09,lfoDepth:150,vol:.024,accent:'chime'},
     street:     {type:'bandpass',freq:410,q:.80,lfoHz:.11,lfoDepth:130,vol:.020,accent:'none'},
     town:       {type:'bandpass',freq:390,q:.80,lfoHz:.10,lfoDepth:120,vol:.020,accent:'none'},
     guild:      {type:'lowpass', freq:210,q:.70,lfoHz:.18,lfoDepth:55, vol:.028,accent:'hearth'},
+    ballroom:   {type:'lowpass', freq:230,q:.72,lfoHz:.10,lfoDepth:45, vol:.022,accent:'lounge'},
     restaurant: {type:'lowpass', freq:240,q:.70,lfoHz:.12,lfoDepth:40, vol:.020,accent:'lounge'},
     mall:       {type:'bandpass',freq:320,q:.60,lfoHz:.07,lfoDepth:60, vol:.015,accent:'none'}
   }
