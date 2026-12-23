@@ -152,11 +152,8 @@ function roomChoices(){
   return outfits.get(data.outfit).festival?['festival']:mihoRooms
 }
 function roomPreference(){return isMiho()?'room':'letiaRoom'}
-let lastRoomUrl=''
-function updateRoom(){
-  const keys=roomChoices()
-  const index=keys[data[roomPreference()]]?data[roomPreference()]:0
-  const key=keys[index]
+let lastRoomUrl='',fullPreviewRoomKey=null
+function applyRoomArt(key){
   const nextUrl='url("'+new URL('public/room/'+rooms[key][1],document.baseURI).href+'")'
   const prevEl=$('#roomPrev')
   if(prevEl&&lastRoomUrl&&lastRoomUrl!==nextUrl&&data.moving){
@@ -169,6 +166,13 @@ function updateRoom(){
   document.body.dataset.room=key
   document.body.style.setProperty('--room-art',nextUrl)
   ambience.setRoom(key)
+  if($('#fullRoomName'))$('#fullRoomName').textContent=rooms[key][0]
+}
+function updateRoom(){
+  const keys=roomChoices()
+  const index=keys[data[roomPreference()]]?data[roomPreference()]:0
+  const key=fullPreviewRoomKey&&rooms[fullPreviewRoomKey]?fullPreviewRoomKey:keys[index]
+  applyRoomArt(key)
   const select=$('#background')
   if(select){
     select.innerHTML=options(keys.map(k=>rooms[k][0]),index)
@@ -612,7 +616,10 @@ if(panelBar){
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    if(!$('#fullView').hidden)closeFullView()
+    if(!$('#fullView').hidden){
+      if($('#fullView').classList.contains('fullPure'))setFullPure(false)
+      else closeFullView()
+    }
     else if(!$('#tryView').hidden)stopPreview()
     else if(page>=0)closePanel()
     else if(!actions.hidden){toggleActions(false);actionButton.focus({preventScroll:true})}
@@ -622,8 +629,10 @@ document.addEventListener('keydown',e=>{
     e.preventDefault();stepFullOutfit(e.key==='ArrowRight'?1:-1)
   }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='f'||e.key==='F')&&page===-1&&$('#tryView').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){
     e.preventDefault();if($('#fullView').hidden)openFullView();else closeFullView()
-  }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='h'||e.key==='H')&&page===-1&&$('#tryView').hidden&&$('#fullView').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){
-    e.preventDefault();setZen(!home.classList.contains('zen'))
+  }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='h'||e.key==='H')&&page===-1&&$('#tryView').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){
+    e.preventDefault()
+    if(!$('#fullView').hidden)setFullPure(!$('#fullView').classList.contains('fullPure'))
+    else setZen(!home.classList.contains('zen'))
   }else if(e.key==='F3'){e.preventDefault();data.perfHud=!data.perfHud;save();syncPerfHud();if(page===8&&$('#perfToggle'))$('#perfToggle').checked=data.perfHud}
 })
 document.addEventListener('click',e=>{
@@ -829,6 +838,32 @@ function calendar(){
   content.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>pick(b.dataset.day))
 }
 
+const taskCheerLines=[
+  [
+    '完成一項了呢，辛苦了。要不要稍微伸個懶腰？',
+    '做得很好喔！待辦又少了一筆，喝口熱茶喘口氣吧。',
+    '一步一步把事情完成了呢，我很喜歡你認真的樣子。'
+  ],
+  [
+    '哼哼，效率不錯嘛！我就知道你做得到。',
+    '又搞定一件啦？不愧是我看好的人！',
+    '俐落漂亮！這樣離休息時間又更近一步了。'
+  ]
+]
+const taskAllDoneLines=[
+  '今天的待辦全部完成了！真是太厲害了，剩下的時間好好放鬆吧。',
+  '今日清單全數清空！走吧，接下來換我陪你放鬆一下！'
+]
+let taskCheerTurn=0
+function celebrateTaskDone(allDone){
+  const person=outfits.get(data.outfit).person
+  const line=allDone?taskAllDoneLines[person]:taskCheerLines[person][taskCheerTurn++%taskCheerLines[person].length]
+  sfx.play('pat')
+  actor?.react?.(allDone?'pat':'wink',1)
+  spawnTouchVfx(1,true)
+  $('#line').textContent=line
+  showToast('✿ '+people[person]+'：'+line,3200)
+}
 function tasks(preserveScroll=false){
   const prevScroll=preserveScroll?content.scrollTop:0
   const dayList=data.tasks.filter(t=>t.date===selected)
@@ -842,13 +877,13 @@ function tasks(preserveScroll=false){
   const clr=$('#clearDone')
   if(clr)clr.onclick=()=>{
     data.tasks=data.tasks.filter(t=>!(t.date===selected&&t.done))
-    sfx.play('close');save();tasks(true)
+    sfx.play('close');save();updateLifePill();tasks(true)
   }
   content.querySelector('form').onsubmit=e=>{
     e.preventDefault()
     const input=content.querySelector('input[type=text]')
     const title=input.value.trim()
-    if(title){data.tasks.push({title,date:selected,done:false});sfx.play('ui');save();tasks();content.querySelector('input[type=text]').focus()}
+    if(title){data.tasks.push({title,date:selected,done:false});sfx.play('ui');save();updateLifePill();tasks();content.querySelector('input[type=text]').focus()}
   }
   if(!dayList.length)content.insertAdjacentHTML('beforeend','<div class="emptyState">這天還沒有待辦事項，在上方新增第一筆吧 ✿</div>')
   data.tasks.forEach((t,i)=>{
@@ -858,8 +893,16 @@ function tasks(preserveScroll=false){
     row.innerHTML='<label><input class="taskChk" type="checkbox"><span></span></label><button class="round sm" aria-label="刪除待辦">×</button>'
     row.querySelector('span').textContent=t.title
     const check=row.querySelector('input')
-    check.checked=t.done;check.onchange=()=>{t.done=check.checked;sfx.play('ui');save();tasks(true)}
-    row.querySelector('button').onclick=()=>{data.tasks.splice(i,1);sfx.play('close');save();tasks(true)}
+    check.checked=t.done;check.onchange=()=>{
+      t.done=check.checked
+      save();updateLifePill()
+      if(t.done){
+        const nowDay=data.tasks.filter(x=>x.date===selected)
+        celebrateTaskDone(nowDay.length>0&&nowDay.every(x=>x.done))
+      }else sfx.play('ui')
+      tasks(true)
+    }
+    row.querySelector('button').onclick=()=>{data.tasks.splice(i,1);sfx.play('close');save();updateLifePill();tasks(true)}
     content.append(row)
   })
   if(preserveScroll)content.scrollTop=prevScroll
@@ -1141,10 +1184,39 @@ function wardrobe(person=outfits.get(data.outfit).person){
 
 const preview=$('#tryView'),photo=$('#tryView img')
 const fullView=$('#fullView'),fullStage=$('#fullStage'),fullImg=$('#fullImg'),fullSub=$('#fullSub'),fullSubText=$('#fullSubText')
-const dedicatedFull={office:'office-full.webp',knit:'knit-full.webp',suit:'suit-full.webp',yukata:'yukata-full.webp',guard:'guard-full.webp',linen:'linen-full.webp?v=63.2',gala:'gala-full.webp',coast:'coast-full.webp'}
+const dedicatedFull={office:'office-full.webp',knit:'knit-full.webp',suit:'suit-full.webp',yukata:'yukata-full.webp',resort:'resort-full.webp',guard:'guard-full.webp',linen:'linen-full.webp?v=63.2',gala:'gala-full.webp',coast:'coast-full.webp'}
 const isTrueFull=()=>true
 const lastPersonOutfit=[14,21]
-let pendingPhoto=0,pendingFull=0,fullBlobUrl='',fullScale=1,fullX=0,fullY=0,fullPointers=new Map(),fullPinchStart=null,fullDrag=null,lastFullTap=0,fullTapTimer=0,fullSubTimer=0,fullSpeechTurn=0
+const allRoomKeys=Object.keys(rooms)
+let pendingPhoto=0,pendingFull=0,fullBlobUrl='',fullScale=1,fullX=0,fullY=0,fullPointers=new Map(),fullPinchStart=null,fullDrag=null,lastFullTap=0,fullTapTimer=0,fullSubTimer=0,fullSpeechTurn=0,fullPureIdleTimer=0
+function wakeFullShowUi(){
+  if(!fullView||!fullView.classList.contains('fullPure'))return
+  fullView.classList.remove('fullPureIdle')
+  clearTimeout(fullPureIdleTimer)
+  fullPureIdleTimer=setTimeout(()=>{if(fullView.classList.contains('fullPure'))fullView.classList.add('fullPureIdle')},2400)
+}
+function setFullPure(on){
+  if(!fullView)return
+  const next=!!on
+  fullView.classList.toggle('fullPure',next)
+  if($('#fullShowUi'))$('#fullShowUi').hidden=!next
+  clearTimeout(fullPureIdleTimer)
+  fullView.classList.remove('fullPureIdle')
+  if(next){
+    hideFullSub()
+    wakeFullShowUi()
+    sfx.play('close')
+  }else sfx.play('ui')
+}
+function cycleFullRoom(){
+  const cur=document.body.dataset.room||allRoomKeys[0]
+  const idx=allRoomKeys.indexOf(cur)
+  const nextKey=allRoomKeys[(idx+1)%allRoomKeys.length]
+  fullPreviewRoomKey=nextKey
+  applyRoomArt(nextKey)
+  sfx.play('ui')
+  showToast('展示場景：'+rooms[nextKey][0],1400)
+}
 function hideFullSub(){
   clearTimeout(fullSubTimer)
   if(fullSub)fullSub.hidden=true
@@ -1229,6 +1301,7 @@ async function openFullView(outfit=outfits.get(data.outfit),keepVoice=false){
   fullView.classList.toggle('threeQuarter',!trueFull)
   $('#fullTag').textContent=trueFull?'全身':'七分身'
   if($('#fullSwapChar'))$('#fullSwapChar').textContent=outfit.person===0?'換雷緹雅':'換美穗'
+  if($('#fullRoomName')){const rk=document.body.dataset.room;if(rk&&rooms[rk])$('#fullRoomName').textContent=rooms[rk][0]}
   resetFullTransform()
   try{
     const blob=await resolveFullBlob(outfit)
@@ -1258,9 +1331,13 @@ async function openFullView(outfit=outfits.get(data.outfit),keepVoice=false){
 function closeFullView(){
   pendingFull++
   clearTimeout(fullTapTimer)
+  clearTimeout(fullPureIdleTimer)
   hideFullSub()
   if(fullView.hidden)return
   stopVoices()
+  fullView.classList.remove('fullPure','fullPureIdle')
+  if($('#fullShowUi'))$('#fullShowUi').hidden=true
+  if(fullPreviewRoomKey){fullPreviewRoomKey=null;updateRoom()}
   fullView.hidden=true
   home.classList.remove('fullMode')
   resetFullTransform()
@@ -1274,6 +1351,7 @@ async function stepFullOutfit(dir){
   const list=[...outfits.entries()].filter(([,o])=>o.person===cur.person).map(([id])=>id)
   const idx=list.indexOf(data.outfit)
   if(idx<0)return
+  fullPreviewRoomKey=null
   const nextId=list[(idx+dir+list.length)%list.length]
   const ok=await wear(nextId)
   if(ok&&!fullView.hidden){
@@ -1283,6 +1361,7 @@ async function stepFullOutfit(dir){
 async function swapFullCharacter(){
   const cur=outfits.get(data.outfit)
   if(!cur)return
+  fullPreviewRoomKey=null
   lastPersonOutfit[cur.person]=data.outfit
   const targetPerson=cur.person===0?1:0
   const targetId=outfits.has(lastPersonOutfit[targetPerson])?lastPersonOutfit[targetPerson]:(targetPerson===0?14:21)
@@ -1297,6 +1376,10 @@ if($('#fullExit'))$('#fullExit').onclick=closeFullView
 if($('#fullPrev'))$('#fullPrev').onclick=()=>stepFullOutfit(-1)
 if($('#fullNext'))$('#fullNext').onclick=()=>stepFullOutfit(1)
 if($('#fullSwapChar'))$('#fullSwapChar').onclick=swapFullCharacter
+if($('#fullRoomBtn'))$('#fullRoomBtn').onclick=cycleFullRoom
+if($('#fullHideUi'))$('#fullHideUi').onclick=()=>setFullPure(true)
+if($('#fullShowUi'))$('#fullShowUi').onclick=()=>setFullPure(false)
+for(const ev of ['pointermove','pointerdown'])fullView?.addEventListener(ev,wakeFullShowUi,{passive:true})
 if($('#fullZoomBtn'))$('#fullZoomBtn').onclick=()=>{
   if(fullScale>1.04)resetFullTransform()
   else{fullScale=1.85;fullX=0;fullY=0;applyFullTransform()}
@@ -1429,7 +1512,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v63.2 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看 14 套完整全身（單擊說話、雙擊放大、左右滑換裝），按 H 切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音。</p>'
+    '<p class="note">生活小屋 v64.0 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看 14 套完整全身（單擊說話、雙擊放大、可換場景與純享賞圖），按 H 切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
@@ -1456,6 +1539,66 @@ const cities=[['臺北',25.04,121.56],['新北',25.01,121.46],['基隆',25.13,12
 function wmoText(k){
   return k===0?'晴朗':k===1?'晴時多雲':k===2?'多雲':k===3?'陰天':k<50?'有霧':k<60?'毛毛雨':k<70?'小雨至中雨':k<80?'降雪':k<85?'陣雨':k<90?'陣雪':'雷雨'
 }
+function wmoIcon(k){
+  return k===0?'☀':k<=2?'⛅':k===3?'☁':k<50?'🌫':k<70?'🌧':k<80?'❄':k<85?'🌦':'⛈'
+}
+function weatherCompanionTip(c,day){
+  const person=outfits.get(data.outfit).person
+  const rainPct=day.precipitation_probability_max[0]??0
+  const raining=c.weather_code>=51||rainPct>=55
+  const temp=c.temperature_2m
+  let msg
+  if(raining){
+    msg=person===0?'今天降雨機率偏高，出門前記得帶把摺疊傘喔。':'可能會下雨喔，出門別忘了帶傘，淋濕了我可不管你！'
+  }else if(temp>=30){
+    msg=person===0?'外面好熱呢，出門記得防曬、多補充水分喔。':'太陽真烈，別逞強喔，記得多喝點冰水降降溫。'
+  }else if(temp<=16){
+    msg=person===0?'今天氣溫比較涼，出門多加件外套才不會著涼。':'有點冷呢，外套穿暖一點再出門吧。'
+  }else{
+    msg=person===0?'今天天氣很舒服呢，忙裡偷閒出去走走也不錯喔。':'天氣正好，待會要不要一起出去透透氣？'
+  }
+  return '<div class="weatherCompanion"><b>✿ '+esc(people[person])+'</b><span>'+esc(msg)+'</span></div>'
+}
+let latestWeatherSummary=null
+function updateLifePill(weatherData){
+  if(weatherData&&weatherData.current){
+    latestWeatherSummary={
+      city:cities[data.city]?.[0]||'臺北',
+      icon:wmoIcon(weatherData.current.weather_code),
+      temp:Math.round(weatherData.current.temperature_2m)
+    }
+  }
+  const pill=$('#lifePill'),wBtn=$('#lifeWeather'),tBtn=$('#lifeTodo')
+  if(!pill||!wBtn||!tBtn)return
+  const pendingToday=data.tasks.filter(t=>t.date===today&&!t.done).length
+  if(latestWeatherSummary){
+    wBtn.textContent=latestWeatherSummary.icon+' '+latestWeatherSummary.city+' '+latestWeatherSummary.temp+'°'
+    wBtn.hidden=false
+  }else wBtn.hidden=true
+  if(pendingToday>0){
+    tBtn.textContent='待辦 '+pendingToday
+    tBtn.hidden=false
+  }else tBtn.hidden=true
+  pill.hidden=wBtn.hidden&&tBtn.hidden
+}
+if($('#lifeWeather'))$('#lifeWeather').onclick=()=>{sfx.play('ui');show(1)}
+if($('#lifeTodo'))$('#lifeTodo').onclick=()=>{sfx.play('ui');selected=today;show(3)}
+async function prefetchLifeWeather(){
+  updateLifePill()
+  if(!cities[data.city])data.city=0
+  const [,lat,lon]=cities[data.city]
+  const localTz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Taipei'
+  const key='weather:'+data.city+':'+localTz
+  const cached=readPersistedApi()[key]
+  if(cached?.value)updateLifePill(cached.value)
+  if(!navigator.onLine)return
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone='+encodeURIComponent(localTz)
+  try{
+    const {value}=await cachedLoad(key,10*60*1000,()=>fetchWithTimeout(url,8000,'json'),false)
+    updateLifePill(value)
+  }catch{}
+}
+setTimeout(prefetchLifeWeather,1200)
 async function weather(force=false){
   const n=seq
   content.innerHTML='<div class="feedTop"><label>城市　<select id="citySel">'+options(cities.map(c=>c[0]),data.city)+'</select></label><button class="ghost" id="refreshW">重新整理</button></div><div id="feed" class="note">正在更新天氣…</div>'
@@ -1468,6 +1611,7 @@ async function weather(force=false){
   const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone='+encodeURIComponent(localTz)
   try{
     const {value:d,at,stale}=await cachedLoad('weather:'+data.city+':'+localTz,10*60*1000,()=>fetchWithTimeout(url,8000,'json'),force)
+    updateLifePill(d)
     if(n!==seq)return
     const c=d.current,day=d.daily,hr=d.hourly
     const nowHourKey=c.time.slice(0,13)
@@ -1481,6 +1625,7 @@ async function weather(force=false){
     $('#feed').innerHTML=
       (stale?'<div class="marketNotice" role="status">目前無法連線，顯示上次快取資料。</div>':'')+
       '<div class="weatherHero"><div class="big">'+num(c.temperature_2m,1)+'°</div><div class="weatherCond"><b>'+wmoText(c.weather_code)+'</b><div class="note">體感 '+num(c.apparent_temperature,1)+' °C</div></div></div>'+
+      weatherCompanionTip(c,day)+
       '<div class="weatherStats">'+
         '<div class="statBox"><small>今日高低溫</small><b>'+num(day.temperature_2m_min[0],0)+'° / '+num(day.temperature_2m_max[0],0)+'°</b></div>'+
         '<div class="statBox"><small>最高降雨率</small><b>'+num(day.precipitation_probability_max[0]??0,0)+'%</b></div>'+
