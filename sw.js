@@ -1,4 +1,4 @@
-const version='yui-house-v62.8b'
+const version='yui-house-v62.9'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -44,7 +44,7 @@ const coreAssets=[
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=62.8"
+  "./src/app.js?v=62.9"
 ]
 const runtimeAssets=[
   "./public/character/office-full.webp",

@@ -1359,7 +1359,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.8 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看角色全身，按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.9 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看角色全身，按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
@@ -1459,30 +1459,58 @@ function parseRssDate(raw){
 }
 window.__parseRssDate=parseRssDate
 
-async function fetchRssItems(rssUrl){
-  // Directly fetch Google News RSS XML via CORS proxies (removes unreliable api.rss2json.com 503 dependency).
-  const proxies=[
-    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
-    u=>'https://corsproxy.io/?url='+encodeURIComponent(u)
-  ]
-  let lastErr=null
-  for(const wrap of proxies){
-    try{
-      const xmlText=await fetchWithTimeout(wrap(rssUrl),8000,'text')
-      const doc=new DOMParser().parseFromString(xmlText,'text/xml')
-      const nodes=Array.from(doc.querySelectorAll('item')).slice(0,12)
-      if(!nodes.length)continue
-      return nodes.map(node=>{
-        const rawTitle=node.querySelector('title')?.textContent||''
-        const sp=splitHeadline(rawTitle)
-        const src=node.querySelector('source')?.textContent||sp.src||'新聞來源'
-        const link=safeUrl(node.querySelector('link')?.textContent||'')
-        const ts=parseRssDate(node.querySelector('pubDate')?.textContent||'')
-        return {title:sp.title,src,link,ts}
-      })
-    }catch(e){lastErr=e}
+const staticFeedOrigins=(location.hostname==='127.0.0.1'||location.hostname==='localhost')
+  ?['https://angle810222-debug.github.io/house-k8m4v9r2/public/data/','public/data/']
+  :['public/data/']
+let staticNewsPromise=null,staticNewsAt=0
+let staticQuotesPromise=null,staticQuotesAt=0
+async function loadStaticJson(file,force=false){
+  const isNews=file==='news.json'
+  const age=Date.now()-(isNews?staticNewsAt:staticQuotesAt)
+  if(!force&&age<3*60*1000&&(isNews?staticNewsPromise:staticQuotesPromise))return isNews?staticNewsPromise:staticQuotesPromise
+  const bust='?t='+Math.floor(Date.now()/60000)
+  const task=(async()=>{
+    let lastErr=null
+    for(const base of staticFeedOrigins){
+      try{
+        const data=await fetchWithTimeout(base+file+(base.startsWith('http')||force?bust:''),6500,'json')
+        if(data&&typeof data==='object')return data
+      }catch(e){lastErr=e}
+    }
+    throw lastErr||Error('無法載入靜態資料')
+  })()
+  if(isNews){staticNewsPromise=task;staticNewsAt=Date.now()}
+  else{staticQuotesPromise=task;staticQuotesAt=Date.now()}
+  task.catch(()=>{if(isNews&&staticNewsPromise===task)staticNewsPromise=null;if(!isNews&&staticQuotesPromise===task)staticQuotesPromise=null})
+  return task
+}
+
+async function fetchRssItems(kind,tabIdx,rssUrl,force=false){
+  // Primary: static JSON updated every 30 min by GitHub Actions (zero CORS proxy, zero auth errors).
+  try{
+    const pack=await loadStaticJson('news.json',force)
+    const feed=pack?.feeds?.[kind]?.[tabIdx]
+    if(feed&&Array.isArray(feed.items)&&feed.items.length){
+      return {items:feed.items,updatedAt:pack.updatedAt||Date.now(),source:'Google 新聞 RSS（定時靜態更新）'}
+    }
+  }catch{}
+  // Silent fallback: single free raw XML proxy (corsproxy.io removed — now requires paid auth).
+  const xmlText=await fetchWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(rssUrl),8000,'text')
+  const doc=new DOMParser().parseFromString(xmlText,'text/xml')
+  const nodes=Array.from(doc.querySelectorAll('item')).slice(0,12)
+  if(!nodes.length)throw Error('RSS 無內容')
+  return {
+    items:nodes.map(node=>{
+      const rawTitle=node.querySelector('title')?.textContent||''
+      const sp=splitHeadline(rawTitle)
+      const src=node.querySelector('source')?.textContent||sp.src||'新聞來源'
+      const link=safeUrl(node.querySelector('link')?.textContent||'')
+      const ts=parseRssDate(node.querySelector('pubDate')?.textContent||'')
+      return {title:sp.title,src,link,ts}
+    }),
+    updatedAt:Date.now(),
+    source:'Google 新聞 RSS'
   }
-  throw lastErr||Error('RSS 無內容')
 }
 
 async function newsPanel(kind,force=false){
@@ -1496,13 +1524,16 @@ async function newsPanel(kind,force=false){
   content.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{newsTabState[kind]=Number(b.dataset.tab);seq++;newsPanel(kind)})
   $('#refreshN').onclick=()=>{seq++;newsPanel(kind,true)}
   try{
-    const {value:items,at,stale}=await cachedLoad('news:'+kind+':'+tabIdx,5*60*1000,()=>fetchRssItems(cur.url),force)
+    const {value:pack,at,stale}=await cachedLoad('news:'+kind+':'+tabIdx,5*60*1000,()=>fetchRssItems(kind,tabIdx,cur.url,force),force)
     if(n!==seq)return
+    const items=Array.isArray(pack)?pack:(pack?.items||[])
+    const srcLabel=pack?.source||'Google 新聞 RSS'
+    const stamp=stale?at:(pack?.updatedAt||at)
     const list=document.createElement('div')
     list.className='feedList'
     items.forEach(it=>{
       const a=document.createElement('a')
-      a.className='newsItem';a.href=it.link;a.target='_blank';a.rel='noopener noreferrer'
+      a.className='newsItem';a.href=safeUrl(it.link);a.target='_blank';a.rel='noopener noreferrer'
       const t=document.createElement('div');t.className='newsTitle';t.textContent=it.title
       const sub=document.createElement('div');sub.className='newsSub'
       sub.innerHTML='<span class="tag">'+esc(it.src)+'</span><span>'+esc(formatAgo(it.ts))+'</span>'
@@ -1510,7 +1541,7 @@ async function newsPanel(kind,force=false){
       list.append(a)
     })
     const meta=document.createElement('small')
-    meta.textContent='來源 Google 新聞 RSS ・ '+(stale?'離線快取自 ':'更新於 ')+new Date(at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})
+    meta.textContent='來源 '+srcLabel+' ・ '+(stale?'離線快取自 ':'更新於 ')+new Date(stamp).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})
     const frag=document.createDocumentFragment()
     if(stale){const notice=document.createElement('div');notice.className='marketNotice';notice.setAttribute('role','status');notice.textContent='目前無法連線，顯示上次快取新聞。';frag.append(notice)}
     frag.append(list,meta)
@@ -1605,27 +1636,26 @@ function toTvSymbol(sym){
   return sym
 }
 async function fetchYahooQuote(sym){
+  // Try static quotes snapshot first (zero CORS proxy) for default tickers, then live Yahoo via allorigins.
   const target='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=5d'
-  const proxies=[
-    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
-    u=>'https://corsproxy.io/?url='+encodeURIComponent(u)
-  ]
-  let lastErr=null
-  for(const wrap of proxies){
-    try{
-      const j=await fetchWithTimeout(wrap(target),8000,'json')
-      const res=j?.chart?.result?.[0]
-      if(!res)continue
-      const m=res.meta
-      const closes=(res.indicators?.quote?.[0]?.close||[]).filter(Number.isFinite)
-      const price=m?.regularMarketPrice
-      if(!Number.isFinite(price))continue
+  let liveErr=null
+  try{
+    const j=await fetchWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(target),7000,'json')
+    const res=j?.chart?.result?.[0]
+    const m=res?.meta
+    const closes=(res?.indicators?.quote?.[0]?.close||[]).filter(Number.isFinite)
+    const price=m?.regularMarketPrice
+    if(Number.isFinite(price)){
       const prev=m.chartPreviousClose??m.previousClose??closes[closes.length-2]??price
       const pct=prev?((price-prev)/prev)*100:0
       return {symbol:sym,name:m.shortName||m.longName||sym,price,prev,pct,currency:m.currency||'USD',closes}
-    }catch(e){lastErr=e}
-  }
-  throw lastErr||Error('無法取得 '+sym+' 報價')
+    }
+  }catch(e){liveErr=e}
+  try{
+    const pack=await loadStaticJson('quotes.json',false)
+    if(pack?.quotes?.[sym])return pack.quotes[sym]
+  }catch{}
+  throw liveErr||Error('無法取得 '+sym+' 報價')
 }
 
 async function stocksPanel(force=false){
