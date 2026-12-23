@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="public/icon192.png">
 <link rel="icon" href="public/icon192.png">
-<link rel="stylesheet" href="src/style.css?v=62.7">
+<link rel="stylesheet" href="src/style.css?v=62.8">
 </head>
 <body>
 <main>
@@ -20,12 +20,20 @@
 <div id="brandWrap"><span id="brand">✿ 生活小屋</span></div>
 <div id="clockWrap">
 <button id="clock" data-id="0"><strong id="time"></strong><span id="date"></span></button>
-<div id="topTools"><button id="phase" aria-label="切換房間光影" title="點擊切換房間光影（跟隨時間／早晨／下午／黃昏／夜晚）"></button><button id="zenToggle" aria-label="純享觀賞模式（隱藏介面）" title="隱藏介面（H）"></button></div>
+<div id="topTools"><button id="fullToggle" aria-label="查看角色全身立繪" title="查看全身（F）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.2"/><path d="M9 10.5c0-.8.7-1.5 1.5-1.5h3c.8 0 1.5.7 1.5 1.5v4l-1.2 1.2V21h-3.6v-5.3L9 14.5Z"/><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"/></svg><span>全身</span></button><button id="phase" aria-label="切換房間光影" title="點擊切換房間光影（跟隨時間／早晨／下午／黃昏／夜晚）"></button><button id="zenToggle" aria-label="純享觀賞模式（隱藏介面）" title="隱藏介面（H）"></button></div>
 </div>
 </header>
 <button id="zenExit" hidden aria-label="恢復顯示介面" title="顯示介面（H / Esc）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>顯示介面</span></button>
 <div id="stage"><button id="actor" aria-label="和角色互動"><canvas width="800" height="920"></canvas><span id="heart" aria-hidden="true">♥</span></button></div>
 <div id="tryView" hidden><img alt="試放圖片"><div><button id="fitPhoto">填滿</button><a id="saveDress" hidden>儲存透明圖</a><button id="endTry">結束試放</button></div></div>
+<div id="fullView" hidden aria-label="角色全身立繪檢視">
+<div id="fullStage"><div id="fullShadow"></div><img id="fullImg" alt="角色全身立繪" draggable="false"></div>
+<button id="fullClose" aria-label="返回互動模式" title="返回互動（F / Esc）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div id="fullBar">
+<div class="fullSwitch"><button id="fullPrev" aria-label="上一套服裝">‹</button><div class="fullMeta"><strong id="fullTitle"></strong><em id="fullTag">全身</em></div><button id="fullNext" aria-label="下一套服裝">›</button></div>
+<div class="fullActs"><button id="fullZoomBtn">放大檢視</button><a id="fullSave" download>儲存透明圖</a><button id="fullExit" class="primary">回到互動</button></div>
+</div>
+</div>
 <input type="file" id="tryFile" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
 <div id="talkArea">
 <button id="actionsToggle" aria-expanded="false" aria-controls="actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.5 12.5a5.6 5.6 0 0 1 8-8L12 5l.5-.5a5.6 5.6 0 0 1 8 8Z"/><path d="M12 8v7m-3.5-3.5h7"/></svg><span>互動</span></button>
@@ -59,5 +67,5 @@
 <script src="public/voice/miho-outfits.js?v=50"></script>
 <script src="src/mihoVoice.js?v=62.0"></script>
 <script src="src/sfx.js?v=62.7"></script>
-<script src="src/app.js?v=62.7"></script>
+<script src="src/app.js?v=62.8"></script>
 </body></html>

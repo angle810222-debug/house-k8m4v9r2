@@ -139,7 +139,7 @@ function save(){
 }
 function motion(){
   home.classList.toggle('still',!data.moving)
-  actor?.motion(data.moving&&!document.hidden&&$('#tryView').hidden)
+  actor?.motion(data.moving&&!document.hidden&&$('#tryView').hidden&&$('#fullView').hidden)
   ambience.sync()
 }
 document.addEventListener('visibilitychange',motion)
@@ -612,12 +612,17 @@ if(panelBar){
 }
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
-    if(!$('#tryView').hidden)stopPreview()
+    if(!$('#fullView').hidden)closeFullView()
+    else if(!$('#tryView').hidden)stopPreview()
     else if(page>=0)closePanel()
     else if(!actions.hidden){toggleActions(false);actionButton.focus({preventScroll:true})}
     else if(voice.playing()||mihoVoice.playing()){stopVoices();actor?.stop?.()}
     else if(home.classList.contains('zen'))setZen(false)
-  }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='h'||e.key==='H')&&page===-1&&$('#tryView').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){
+  }else if(!$('#fullView').hidden&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){
+    e.preventDefault();stepFullOutfit(e.key==='ArrowRight'?1:-1)
+  }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='f'||e.key==='F')&&page===-1&&$('#tryView').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){
+    e.preventDefault();if($('#fullView').hidden)openFullView();else closeFullView()
+  }else if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key==='h'||e.key==='H')&&page===-1&&$('#tryView').hidden&&$('#fullView').hidden&&!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'')){
     e.preventDefault();setZen(!home.classList.contains('zen'))
   }else if(e.key==='F3'){e.preventDefault();data.perfHud=!data.perfHud;save();syncPerfHud();if(page===8&&$('#perfToggle'))$('#perfToggle').checked=data.perfHud}
 })
@@ -1057,33 +1062,30 @@ function wardrobe(person=outfits.get(data.outfit).person){
   if(person===0)looks.classList.add('fourLooks','mihoWardrobe')
   else looks.classList.add('letiaWardrobe')
   const selected=outfits.get(data.outfit)
-  const selectedHasFull=selected.key==='coast'||selected.key==='hanabi'||selected.key==='shrine'||window.MihoDresses.has(selected.key)
   if(selected.person===person){
-    if(selected.scene||selectedHasFull){
-      let full=null
-      if(selectedHasFull){
-        full=document.createElement('button')
-        full.className='fullDress'
-        full.setAttribute('aria-label','查看'+selected.label+'全身立繪')
-        full.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5"/><circle cx="12" cy="8" r="2"/><path d="M8 17v-2a4 4 0 0 1 8 0v2"/></svg>全身預覽'
-        full.onclick=()=>showFullDress(selected)
-      }
-      const bannerScene=selected.scene||(selected.festival?'festival':null)
-      if(bannerScene){
-        const row=document.createElement('div')
-        row.className='costumeScene'
-        row.style.backgroundImage='linear-gradient(90deg,#30192cbb,#30192c44),url("public/room/'+rooms[bannerScene][1]+'")'
-        const title=document.createElement('strong')
-        title.textContent=rooms[bannerScene][0]
-        if(full)row.append(title,full)
-        else{
-          const badge=document.createElement('span')
-          badge.className='sceneBadge'
-          badge.textContent='專屬場景'
-          row.append(title,badge)
-        }
-        content.append(row)
-      }else if(full)looks.append(full)
+    const full=document.createElement('button')
+    full.className='fullDress'
+    full.setAttribute('aria-label','查看'+selected.label+'全身立繪')
+    full.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5"/><circle cx="12" cy="8" r="2"/><path d="M8 17v-2a4 4 0 0 1 8 0v2"/></svg>'+(isTrueFull(selected.key)?'全身預覽':'檢視立繪')
+    full.onclick=()=>openFullView(selected)
+    const bannerScene=selected.scene||(selected.festival?'festival':null)
+    if(bannerScene){
+      const row=document.createElement('div')
+      row.className='costumeScene'
+      row.style.backgroundImage='linear-gradient(90deg,#30192cbb,#30192c44),url("public/room/'+rooms[bannerScene][1]+'")'
+      const title=document.createElement('strong')
+      title.textContent=rooms[bannerScene][0]
+      row.append(title,full)
+      content.append(row)
+    }else{
+      const row=document.createElement('div')
+      row.className='costumeScene'
+      const curRoom=roomChoices()[data[roomPreference()]]||roomChoices()[0]
+      row.style.backgroundImage='linear-gradient(90deg,#30192cbb,#30192c44),url("public/room/'+rooms[curRoom][1]+'")'
+      const title=document.createElement('strong')
+      title.textContent=selected.label
+      row.append(title,full)
+      content.append(row)
     }
   }
   const lockedScene=selected.person===person&&(selected.scene||selected.festival)
@@ -1138,37 +1140,168 @@ function wardrobe(person=outfits.get(data.outfit).person){
 }
 
 const preview=$('#tryView'),photo=$('#tryView img')
-let pendingPhoto=0
-async function showFullDress(outfit){
-  const request=++pendingPhoto
-  try{
-    let blob
-    if(!window.MihoDresses.has(outfit.key)){
-      const res=await fetch(window.costumeArt[outfit.key])
-      if(!res.ok)throw Error('無法取得立繪')
-      blob=await res.blob()
-    }else{
-      const {full}=await window.MihoDresses.get(outfit.key)
-      blob=await new Promise(done=>full.toBlob(done,'image/png'))
-    }
-    if(!blob)throw Error('PNG')
-    if(request!==pendingPhoto||page!==10||outfits.get(data.outfit)!==outfit)return
-    closePanel()
-    toggleActions(false);stopVoices()
-    photo.src=URL.createObjectURL(blob)
-    photo.alt=nameForLook(outfit)
-    photo.classList.remove('cover')
-    $('#fitPhoto').hidden=true
-    const save=$('#saveDress')
-    save.href=photo.src
-    save.download=people[outfit.person]+'-'+outfit.label+(blob.type==='image/webp'?'.webp':'.png')
-    save.hidden=false
-    $('#endTry').textContent='回到小屋'
-    preview.hidden=false
-    home.classList.add('trying')
-    motion()
-  }catch{alert('暫時無法顯示全身，請重新載入。')}
+const fullView=$('#fullView'),fullStage=$('#fullStage'),fullImg=$('#fullImg')
+const trueFullKeys=new Set(['office','indigo','ivory','stroll','resort','guard','coast','hanabi','shrine'])
+const isTrueFull=key=>trueFullKeys.has(key)
+let pendingPhoto=0,pendingFull=0,fullBlobUrl='',fullScale=1,fullX=0,fullY=0,fullPointers=new Map(),fullPinchStart=null,fullDrag=null,lastFullTap=0
+function applyFullTransform(){
+  const stageW=fullStage.clientWidth||390,stageH=fullStage.clientHeight||640
+  const maxX=Math.max(0,(stageW*(fullScale-1))*.52)
+  const maxY=Math.max(0,(stageH*(fullScale-1))*.52)
+  fullX=Math.max(-maxX,Math.min(maxX,fullX))
+  fullY=Math.max(-maxY,Math.min(maxY,fullY))
+  fullImg.style.transform='translate3d('+fullX.toFixed(1)+'px,'+fullY.toFixed(1)+'px,0) scale('+fullScale.toFixed(3)+')'
+  fullView.classList.toggle('zoomed',fullScale>1.04)
+  if($('#fullZoomBtn'))$('#fullZoomBtn').textContent=fullScale>1.04?'還原 ('+fullScale.toFixed(1)+'×)':'放大檢視'
 }
+function resetFullTransform(){fullScale=1;fullX=0;fullY=0;applyFullTransform()}
+async function resolveFullBlob(outfit){
+  if(window.MihoDresses.has(outfit.key)){
+    const {full}=await window.MihoDresses.get(outfit.key)
+    return new Promise(done=>full.toBlob(done,'image/png'))
+  }
+  const url=outfit.key==='office'?'public/character/office-full.webp'
+    :outfit.key==='guard'?'public/character/guard-full.webp'
+    :window.costumeArt[outfit.key]
+  if(!url)throw Error('無立繪')
+  const res=await fetch(url)
+  if(!res.ok)throw Error('無法取得立繪')
+  return res.blob()
+}
+async function openFullView(outfit=outfits.get(data.outfit)){
+  const request=++pendingFull
+  if(page>=0)closePanel()
+  if(home.classList.contains('zen'))setZen(false)
+  stopPreview()
+  toggleActions(false);stopVoices();cancelPress?.()
+  const wasHidden=fullView.hidden
+  fullView.hidden=false
+  home.classList.add('fullMode')
+  motion()
+  fullImg.classList.add('loading')
+  $('#fullTitle').textContent=nameForLook(outfit)
+  const trueFull=isTrueFull(outfit.key)
+  fullView.classList.toggle('threeQuarter',!trueFull)
+  $('#fullTag').textContent=trueFull?'全身':'七分身'
+  resetFullTransform()
+  try{
+    const blob=await resolveFullBlob(outfit)
+    if(!blob||request!==pendingFull)return
+    const nextUrl=URL.createObjectURL(blob)
+    const probe=new Image()
+    probe.src=nextUrl
+    await probe.decode()
+    if(request!==pendingFull){URL.revokeObjectURL(nextUrl);return}
+    if(fullBlobUrl)URL.revokeObjectURL(fullBlobUrl)
+    fullBlobUrl=nextUrl
+    fullImg.src=nextUrl
+    fullImg.alt=nameForLook(outfit)
+    fullImg.classList.remove('loading')
+    const saveLink=$('#fullSave')
+    saveLink.href=nextUrl
+    saveLink.download=people[outfit.person]+'-'+outfit.label+(blob.type==='image/webp'?'.webp':'.png')
+    if(wasHidden)sfx.play('ui')
+  }catch{
+    if(request!==pendingFull)return
+    fullImg.classList.remove('loading')
+    if(wasHidden)closeFullView()
+    showToast('此服裝全身立繪暫時無法載入，請連線後再試。')
+  }
+}
+function closeFullView(){
+  pendingFull++
+  if(fullView.hidden)return
+  fullView.hidden=true
+  home.classList.remove('fullMode')
+  resetFullTransform()
+  if(fullBlobUrl){URL.revokeObjectURL(fullBlobUrl);fullBlobUrl=''}
+  fullImg.removeAttribute('src')
+  sfx.play('close')
+  motion()
+}
+async function stepFullOutfit(dir){
+  const cur=outfits.get(data.outfit)
+  const list=[...outfits.entries()].filter(([,o])=>o.person===cur.person).map(([id])=>id)
+  const idx=list.indexOf(data.outfit)
+  if(idx<0)return
+  const nextId=list[(idx+dir+list.length)%list.length]
+  const ok=await wear(nextId)
+  if(ok&&!fullView.hidden){
+    stopVoices()
+    openFullView(outfits.get(nextId))
+  }
+}
+if($('#fullToggle'))$('#fullToggle').onclick=()=>openFullView()
+if($('#fullClose'))$('#fullClose').onclick=closeFullView
+if($('#fullExit'))$('#fullExit').onclick=closeFullView
+if($('#fullPrev'))$('#fullPrev').onclick=()=>stepFullOutfit(-1)
+if($('#fullNext'))$('#fullNext').onclick=()=>stepFullOutfit(1)
+if($('#fullZoomBtn'))$('#fullZoomBtn').onclick=()=>{
+  if(fullScale>1.04)resetFullTransform()
+  else{fullScale=1.85;fullX=0;fullY=0;applyFullTransform()}
+  sfx.play('ui')
+}
+if(fullStage){
+  fullStage.addEventListener('wheel',e=>{
+    if(fullView.hidden)return
+    e.preventDefault()
+    const next=Math.max(1,Math.min(2.6,fullScale*(e.deltaY<0?1.14:.88)))
+    fullScale=next
+    if(fullScale<=1.01){fullScale=1;fullX=0;fullY=0}
+    applyFullTransform()
+  },{passive:false})
+  fullStage.addEventListener('pointerdown',e=>{
+    fullStage.setPointerCapture(e.pointerId)
+    fullPointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(fullPointers.size===2){
+      const pts=[...fullPointers.values()]
+      fullPinchStart={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),scale:fullScale}
+      fullDrag=null
+    }else if(fullPointers.size===1){
+      const now=Date.now()
+      if(now-lastFullTap<280){
+        if(fullScale>1.04)resetFullTransform()
+        else{fullScale=1.85;fullX=0;fullY=0;applyFullTransform()}
+        lastFullTap=0;return
+      }
+      lastFullTap=now
+      fullDrag={x:e.clientX,y:e.clientY,ox:fullX,oy:fullY,startX:e.clientX,moved:false}
+      if(fullScale>1.02)fullStage.classList.add('dragging')
+    }
+  })
+  fullStage.addEventListener('pointermove',e=>{
+    if(!fullPointers.has(e.pointerId))return
+    fullPointers.set(e.pointerId,{x:e.clientX,y:e.clientY})
+    if(fullPointers.size===2&&fullPinchStart){
+      const pts=[...fullPointers.values()]
+      const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y)
+      if(fullPinchStart.dist>10){
+        fullScale=Math.max(1,Math.min(2.6,fullPinchStart.scale*(dist/fullPinchStart.dist)))
+        if(fullScale<=1.01){fullScale=1;fullX=0;fullY=0}
+        applyFullTransform()
+      }
+    }else if(fullPointers.size===1&&fullDrag){
+      const dx=e.clientX-fullDrag.x,dy=e.clientY-fullDrag.y
+      if(Math.hypot(dx,dy)>6)fullDrag.moved=true
+      if(fullScale>1.02){
+        fullX=fullDrag.ox+dx;fullY=fullDrag.oy+dy
+        applyFullTransform()
+      }
+    }
+  })
+  const endFullPtr=e=>{
+    if(fullPointers.size===1&&fullDrag&&fullScale<=1.02&&fullDrag.moved){
+      const swipeX=e.clientX-fullDrag.startX
+      if(Math.abs(swipeX)>54)stepFullOutfit(swipeX<0?1:-1)
+    }
+    fullPointers.delete(e.pointerId)
+    if(fullPointers.size<2)fullPinchStart=null
+    if(fullPointers.size===0){fullDrag=null;fullStage.classList.remove('dragging')}
+  }
+  fullStage.addEventListener('pointerup',endFullPtr)
+  fullStage.addEventListener('pointercancel',endFullPtr)
+}
+async function showFullDress(outfit){return openFullView(outfit)}
 function stopPreview(){
   pendingPhoto++
   if(preview.hidden)return
@@ -1226,7 +1359,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.7 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.8 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 F 查看角色全身，按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 8 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
