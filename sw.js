@@ -1,4 +1,4 @@
-const version='yui-house-v65.2'
+const version='yui-house-v65.3'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -29,7 +29,7 @@ const coreAssets=[
   "./src/style.css?v=64.1",
   "./public/character/thumbs.js?v=35",
   "./src/animation/gestures.js?v=62.7",
-  "./src/animation/portrait.js?v=65.2",
+  "./src/animation/portrait.js?v=65.3",
   "./src/animation/scarlet.js?v=65.2",
   "./src/animation/miho.js?v=61.3",
   "./public/voice/letia.js?v=35",
@@ -43,17 +43,9 @@ const coreAssets=[
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=65.2"
+  "./src/app.js?v=65.3"
 ]
 const runtimeAssets=[
-  "./public/character/office-full.webp",
-  "./public/character/knit-full.webp",
-  "./public/character/suit-full.webp",
-  "./public/character/yukata-full.webp?v=65.0",
-  "./public/character/guard-full.webp",
-  "./public/character/coast-full.webp?v=65.0",
-  "./public/character/linen-full.webp?v=65.0",
-  "./public/character/gala-full.webp?v=65.0",
   "./public/character/coast.webp?v=63.0",
   "./public/character/hanabi.webp?v=63.0",
   "./public/character/shrine.webp?v=63.0",
@@ -66,8 +58,8 @@ const runtimeAssets=[
   "./public/character/suit.webp",
   "./public/character/yukata.webp",
   "./public/character/guard.js?v=33.1",
-  "./public/character/linen.webp?v=65.2",
-  "./public/character/gala.webp?v=65.2",
+  "./public/character/linen.webp?v=65.3",
+  "./public/character/gala.webp?v=65.3",
   "./public/voice/letia-lines-extra.js?v=28"
 ]
 const toScopeHref=rel=>new URL(rel,self.registration.scope).href
