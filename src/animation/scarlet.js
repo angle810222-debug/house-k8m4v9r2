@@ -1,13 +1,13 @@
 // Scarlet's original artboard measurements and costume motion (v27: idle cursor gaze).
 // Preserve the sword outfit's 887 x 1774 logical coordinates at 2048 x 4096.
-const letiaFull=['coast','hanabi','shrine']
-for(const key of letiaFull)window.costumeArt[key]='public/character/'+key+'.webp?v=63.0'
+const letiaFull=['coast','hanabi','shrine','linen','gala']
+for(const key of letiaFull)window.costumeArt[key]='public/character/'+key+'.webp?v='+(key==='linen'||key==='gala'?'65.1':'63.0')
 const usesSwordRig=key=>key==='guard'||letiaFull.includes(key)
 window.LetiaScarlet=window.createPortrait({
   name:'雷緹雅',asset:'ScarletAssets',url:'public/character/letia.js?v=24',
   collar:481,
   v6:true,
-  garmentIds:{guard:-2,coast:-3,hanabi:-3,shrine:-3},
+  garmentIds:{guard:-2,coast:-3,hanabi:-3,shrine:-3,linen:-3,gala:-3},
   pin:'hanabi',
   garmentSample:'costume(base)',
   async prepareGarment(key,img,decode){

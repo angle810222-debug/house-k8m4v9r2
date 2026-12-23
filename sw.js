@@ -1,4 +1,4 @@
-const version='yui-house-v65.0'
+const version='yui-house-v65.1'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -22,6 +22,9 @@ const coreAssets=[
   "./public/character/coast-card51.webp?v=63.0",
   "./public/character/hanabi-card51.webp?v=63.0",
   "./public/character/shrine-card51.webp?v=63.0",
+  "./public/character/linen-card51.webp?v=65.1",
+  "./public/character/gala-card51.webp?v=65.1",
+  "./public/character/yukata-card62.webp?v=65.1",
   "./public/character/indigo-card62.webp?v=62.7",
   "./public/character/ivory-card62.webp",
   "./public/character/stroll-card62.webp",
@@ -31,20 +34,20 @@ const coreAssets=[
   "./public/character/thumbs.js?v=35",
   "./src/animation/gestures.js?v=62.7",
   "./src/animation/portrait.js?v=62.8",
-  "./src/animation/scarlet.js?v=63.0",
+  "./src/animation/scarlet.js?v=65.1",
   "./src/animation/miho.js?v=61.3",
   "./public/voice/letia.js?v=35",
   "./src/delivery.js?v=62.0",
   "./public/voice/letia-outfits.js?v=55.4",
   "./src/voice.js?v=62.0",
   "./public/character/miho34.js?v=35",
-  "./src/animation/dresses.js?v=65.0",
-  "./src/animation/office.js?v=62.7",
+  "./src/animation/dresses.js?v=65.1",
+  "./src/animation/office.js?v=65.1",
   "./public/voice/miho.js?v=35",
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=65.0"
+  "./src/app.js?v=65.1"
 ]
 const runtimeAssets=[
   "./public/character/office-full.webp",
@@ -59,6 +62,7 @@ const runtimeAssets=[
   "./public/character/coast.webp?v=63.0",
   "./public/character/hanabi.webp?v=63.0",
   "./public/character/shrine.webp?v=63.0",
+  "./public/character/yukata48.webp?v=65.1",
   "./public/character/indigo48.webp?v=62.7",
   "./public/character/ivory48.webp",
   "./public/character/stroll48.webp",
@@ -69,8 +73,8 @@ const runtimeAssets=[
   "./public/character/suit.webp",
   "./public/character/yukata.webp",
   "./public/character/guard.js?v=33.1",
-  "./public/character/linen.webp?v=62.8",
-  "./public/character/gala.webp?v=62.8",
+  "./public/character/linen.webp?v=65.1",
+  "./public/character/gala.webp?v=65.1",
   "./public/voice/letia-lines-extra.js?v=28"
 ]
 const toScopeHref=rel=>new URL(rel,self.registration.scope).href

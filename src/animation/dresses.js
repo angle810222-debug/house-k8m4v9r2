@@ -1,5 +1,5 @@
 window.MihoDresses=(()=>{
-  const sources={indigo:['indigo48',1774,'?v=62.7'],ivory:['ivory48',2048,''],stroll:['stroll48',2048,''],resort:['resort48',2048,'?v=65.0']}
+  const sources={yukata:['yukata48',2048,'?v=65.1'],indigo:['indigo48',1774,'?v=62.7'],ivory:['ivory48',2048,''],stroll:['stroll48',2048,''],resort:['resort48',2048,'?v=65.0']}
   const cache=new Map(),thumbs=new Map(),necklines=new WeakMap()
   const W=887,H=1774
   // White blouse reference in the 887 × 1774 drawing. Each row specifies
