@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="public/icon192.png">
 <link rel="icon" href="public/icon192.png">
-<link rel="stylesheet" href="src/style.css?v=62.3">
+<link rel="stylesheet" href="src/style.css?v=62.4">
 </head>
 <body>
 <main>
@@ -20,7 +20,7 @@
 <div id="brandWrap"><span id="brand">✿ 生活小屋</span></div>
 <div id="clockWrap">
 <button id="clock" data-id="0"><strong id="time"></strong><span id="date"></span></button>
-<div id="topTools"><button id="phase" data-id="0"></button><button id="zenToggle" aria-label="純享觀賞模式（隱藏介面）" title="隱藏介面（H）"></button></div>
+<div id="topTools"><button id="phase" aria-label="切換房間光影" title="點擊切換房間光影（跟隨時間／早晨／下午／黃昏／夜晚）"></button><button id="zenToggle" aria-label="純享觀賞模式（隱藏介面）" title="隱藏介面（H）"></button></div>
 </div>
 </header>
 <button id="zenExit" hidden aria-label="恢復顯示介面" title="顯示介面（H / Esc）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>顯示介面</span></button>
@@ -41,7 +41,7 @@
 <button id="speech" aria-label="下一句"><b>✿</b><span id="line" aria-live="polite"></span><i></i></button>
 </div>
 <nav aria-label="生活選單"></nav>
-<section id="panel" aria-labelledby="heading" inert><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="關閉面板"></button></div><div id="content"></div></section>
+<section id="panel" aria-labelledby="heading" inert><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="關閉面板"></button></div><div id="content"></div><div id="panelDock" role="navigation" aria-label="快速切換面板"></div></section>
 </main>
 <script src="public/character/thumbs.js?v=35"></script>
 <script src="src/animation/gestures.js?v=62.0"></script>
@@ -59,5 +59,5 @@
 <script src="public/voice/miho-outfits.js?v=50"></script>
 <script src="src/mihoVoice.js?v=62.0"></script>
 <script src="src/sfx.js?v=62.0"></script>
-<script src="src/app.js?v=62.3"></script>
+<script src="src/app.js?v=62.4"></script>
 </body></html>

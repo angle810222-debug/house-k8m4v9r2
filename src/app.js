@@ -22,7 +22,9 @@ const shirt='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cur
 const eyeOff='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg>'
 const shortLabels=['時間','天氣','行事曆','待辦','新聞','財經','股市','幣價','設定','更多','衣櫃']
 const links=(ids,short=false)=>ids.map(i=>'<button data-id="'+i+'"'+(i===10?' id="wardrobe"':i===8?' id="settings"':'')+'>'+(i===10?shirt:icon(i))+'<span>'+(short?shortLabels[i]:names[i])+'</span></button>').join('')
-$('nav').innerHTML=links([10,5,4,1,9],true)
+const dockIds=[10,5,4,1,9]
+$('nav').innerHTML=links(dockIds,true)
+if($('#panelDock'))$('#panelDock').innerHTML=dockIds.map(i=>'<button data-id="'+i+'">'+(i===10?shirt:icon(i))+'<span>'+shortLabels[i]+'</span></button>').join('')
 if($('#zenToggle'))$('#zenToggle').innerHTML=eyeOff
 $('#close').innerHTML=icon(10)
 
@@ -182,10 +184,12 @@ const visitKey='house.lastVisible'
 const returnAfter=5*60*1000,longAway=24*60*60*1000
 let lastVisible=0,away=false,missed=false,greetingPeriod=-1,pendingGreeting=null
 
-function taiwanPeriod(now){
-  const hour=new Date(now+8*3600000).getUTCHours()
+function localPeriod(now){
+  // Use browser local time so greetings always match the on-screen clock and room lighting in any timezone.
+  const hour=new Date(now).getHours()
   return hour<5||hour>=23?3:hour<12?0:hour<18?1:2
 }
+const taiwanPeriod=localPeriod
 function rememberVisit(now){
   lastVisible=now
   try{localStorage.setItem(visitKey,String(now))}catch{}
@@ -324,9 +328,11 @@ function tick(){
     if(page===2||page===3)show(page)
   }
   const light=data.phase<0?(hour<5||hour>=19?3:hour<12?0:hour<17?1:2):data.phase
-  if(light!==phase){
+  const phaseLabel=phases[light]+(data.phase<0?'':'·定')
+  if(light!==phase||$('#phase').dataset.mode!==String(data.phase)){
     phase=light;home.dataset.phase=phase
-    $('#phase').innerHTML=icon(phase===3?12:11)+phases[phase]
+    $('#phase').dataset.mode=String(data.phase)
+    $('#phase').innerHTML=icon(phase===3?12:11)+phaseLabel
   }
   if(!document.hidden&&!away){
     const now=d.getTime()
@@ -520,6 +526,16 @@ cancelPress=window.attachCharacterInput($('#actor'),{
   }
 })
 
+if($('#phase'))$('#phase').onclick=()=>{
+  // Direct 1-tap lighting cycle: Auto -> next phases -> Auto.
+  const order=[-1,0,1,2,3]
+  const curIdx=order.indexOf(data.phase)
+  data.phase=order[(curIdx+1)%order.length]
+  save();sfx.play('ui');tick()
+  if(page===0&&$('#quickPhase'))$('#quickPhase').value=String(data.phase+1)
+  if(page===8&&$('#setPhase'))$('#setPhase').value=String(data.phase+1)
+  showToast(data.phase<0?'房間光影：跟隨裝置時間（'+phases[phase]+'）':'房間光影：'+phases[phase],1800)
+}
 let zenIdleTimer=0
 function wakeZenExit(){
   if(!home.classList.contains('zen'))return
@@ -543,7 +559,7 @@ function setZen(on){
   home.classList.remove('zenIdle')
   if(next){
     wakeZenExit()
-    showToast('純享模式：輕觸角色可互動，按 Esc 或右上角返回',2400)
+    showToast('純享模式・輕觸角色互動・右上返回',2200)
   }
   sfx.play(next?'close':'ui')
 }
@@ -725,6 +741,11 @@ function show(id){
   home.classList.add('open');panel.inert=false
   $('nav').inert=$('#speech').inert=true
   $('#heading').innerHTML=(id===10?shirt:icon(id))+names[id]
+  $('#panelDock')?.querySelectorAll('button').forEach(b=>{
+    const bid=Number(b.dataset.id)
+    const active=bid===id||(bid===9&&!dockIds.includes(id))
+    b.setAttribute('aria-pressed',String(active))
+  })
   content.scrollTop=0
   $('#close').focus({preventScroll:true})
   switch(id){
@@ -1182,7 +1203,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.3 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.4 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
@@ -1216,9 +1237,11 @@ async function weather(force=false){
   $('#refreshW').onclick=()=>{seq++;weather(true)}
   if(!cities[data.city])data.city=0
   const [,lat,lon]=cities[data.city]
-  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone=Asia%2FTaipei'
+  // Match forecast hourly timestamps to the browser's local timezone so they align with the house clock.
+  const localTz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Taipei'
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=2&timezone='+encodeURIComponent(localTz)
   try{
-    const {value:d,at,stale}=await cachedLoad('weather:'+data.city,10*60*1000,()=>fetchWithTimeout(url,8000,'json'),force)
+    const {value:d,at,stale}=await cachedLoad('weather:'+data.city+':'+localTz,10*60*1000,()=>fetchWithTimeout(url,8000,'json'),force)
     if(n!==seq)return
     const c=d.current,day=d.daily,hr=d.hourly
     const nowHourKey=c.time.slice(0,13)
@@ -1228,6 +1251,7 @@ async function weather(force=false){
       const hh=hr.time[i].slice(11,16)
       hrHtml+='<div class="hrCard'+(i===startIdx?' now':'')+'"><div>'+(i===startIdx?'現在':esc(hh))+'</div><b>'+num(hr.temperature_2m[i],0)+'°</b><small>☂ '+num(hr.precipitation_probability[i]??0,0)+'%</small></div>'
     }
+    const tzNote=localTz==='Asia/Taipei'?'':'（'+esc(localTz)+'）'
     $('#feed').innerHTML=
       (stale?'<div class="marketNotice" role="status">目前無法連線，顯示上次快取資料。</div>':'')+
       '<div class="weatherHero"><div class="big">'+num(c.temperature_2m,1)+'°</div><div class="weatherCond"><b>'+wmoText(c.weather_code)+'</b><div class="note">體感 '+num(c.apparent_temperature,1)+' °C</div></div></div>'+
@@ -1236,7 +1260,7 @@ async function weather(force=false){
         '<div class="statBox"><small>最高降雨率</small><b>'+num(day.precipitation_probability_max[0]??0,0)+'%</b></div>'+
         '<div class="statBox"><small>濕度 / 風速</small><b>'+num(c.relative_humidity_2m,0)+'% · '+num(c.wind_speed_10m,0)+' km/h</b></div>'+
       '</div>'+
-      '<div class="secLabel">未來 8 小時預報</div><div class="hourly">'+hrHtml+'</div>'+
+      '<div class="secLabel">未來 8 小時預報'+tzNote+'</div><div class="hourly">'+hrHtml+'</div>'+
       '<small>來源 <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> ・ '+(stale?'快取自 ':'更新於 ')+new Date(at).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'})+'</small>'
   }catch(err){
     if(n!==seq)return
@@ -1280,29 +1304,29 @@ function parseRssDate(raw){
 window.__parseRssDate=parseRssDate
 
 async function fetchRssItems(rssUrl){
-  // Primary: rss2json (clean JSON, CORS friendly)
-  try{
-    const j=await fetchWithTimeout('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(rssUrl),8000,'json')
-    if(j?.status==='ok'&&Array.isArray(j.items)&&j.items.length){
-      return j.items.slice(0,12).map(it=>{
-        const sp=splitHeadline(it.title||'')
-        return {title:sp.title,src:it.author||sp.src||'新聞來源',link:safeUrl(it.link),ts:parseRssDate(it.pubDate)}
+  // Directly fetch Google News RSS XML via CORS proxies (removes unreliable api.rss2json.com 503 dependency).
+  const proxies=[
+    u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+    u=>'https://corsproxy.io/?url='+encodeURIComponent(u)
+  ]
+  let lastErr=null
+  for(const wrap of proxies){
+    try{
+      const xmlText=await fetchWithTimeout(wrap(rssUrl),8000,'text')
+      const doc=new DOMParser().parseFromString(xmlText,'text/xml')
+      const nodes=Array.from(doc.querySelectorAll('item')).slice(0,12)
+      if(!nodes.length)continue
+      return nodes.map(node=>{
+        const rawTitle=node.querySelector('title')?.textContent||''
+        const sp=splitHeadline(rawTitle)
+        const src=node.querySelector('source')?.textContent||sp.src||'新聞來源'
+        const link=safeUrl(node.querySelector('link')?.textContent||'')
+        const ts=parseRssDate(node.querySelector('pubDate')?.textContent||'')
+        return {title:sp.title,src,link,ts}
       })
-    }
-  }catch(e){}
-  // Fallback: allorigins raw XML + DOMParser
-  const xmlText=await fetchWithTimeout('https://api.allorigins.win/raw?url='+encodeURIComponent(rssUrl),8000,'text')
-  const doc=new DOMParser().parseFromString(xmlText,'text/xml')
-  const nodes=Array.from(doc.querySelectorAll('item')).slice(0,12)
-  if(!nodes.length)throw Error('RSS 無內容')
-  return nodes.map(node=>{
-    const rawTitle=node.querySelector('title')?.textContent||''
-    const sp=splitHeadline(rawTitle)
-    const src=node.querySelector('source')?.textContent||sp.src||'新聞來源'
-    const link=safeUrl(node.querySelector('link')?.textContent||'')
-    const ts=parseRssDate(node.querySelector('pubDate')?.textContent||'')
-    return {title:sp.title,src,link,ts}
-  })
+    }catch(e){lastErr=e}
+  }
+  throw lastErr||Error('RSS 無內容')
 }
 
 async function newsPanel(kind,force=false){
