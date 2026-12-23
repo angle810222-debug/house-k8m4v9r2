@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#623846">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>生活小屋</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="public/icon192.png">
+<link rel="icon" href="public/icon192.png">
+<link rel="stylesheet" href="src/style.css?v=62.1">
+</head>
+<body>
+<main>
+<div id="roomPrev"></div><div id="room"></div><div id="light"></div><div id="motes"></div>
+<div id="perfHud" hidden aria-live="off"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<header>
+<div id="brandWrap"><span id="brand">✿ 生活小屋</span></div>
+<div id="clockWrap">
+<button id="clock" data-id="0"><strong id="time"></strong><span id="date"></span></button>
+<div id="topTools"><button id="phase" data-id="0"></button><button id="zenToggle" aria-label="純享觀賞模式（隱藏介面）" title="隱藏介面（H）"></button></div>
+</div>
+</header>
+<button id="zenExit" hidden aria-label="恢復顯示介面" title="顯示介面（H / Esc）"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>顯示介面</span></button>
+<div id="stage"><button id="actor" aria-label="和角色互動"><canvas width="800" height="920"></canvas><span id="heart" aria-hidden="true">♥</span></button></div>
+<div id="tryView" hidden><img alt="試放圖片"><div><button id="fitPhoto">填滿</button><a id="saveDress" hidden>儲存透明圖</a><button id="endTry">結束試放</button></div></div>
+<input type="file" id="tryFile" accept="image/png,image/jpeg,image/webp,image/avif" hidden>
+<div id="talkArea">
+<button id="actionsToggle" aria-expanded="false" aria-controls="actions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.5 12.5a5.6 5.6 0 0 1 8-8L12 5l.5-.5a5.6 5.6 0 0 1 8 8Z"/><path d="M12 8v7m-3.5-3.5h7"/></svg><span>互動</span></button>
+<div id="actions" role="group" aria-label="選擇互動動作" hidden>
+<button data-act="pat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8q9-6 18 0M6 4l-3 4 4 1M3 19c0-11 18-11 18 0m-14-2q2 3 4 0m2 0q2 3 4 0"/></svg>摸摸頭<small>輕撫頭髮</small></button>
+<button data-act="wink"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m6.5 10 2-1 2 1m5-1v2M8 15q4 4 8 0"/></svg>眨單眼<small>點臉頰</small></button>
+<button data-act="sway"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h14a3 3 0 1 0-3-3M2 12h18m-17 4h11a3 3 0 1 1-3 3"/></svg>輕輕擺<small>左右滑動</small></button>
+<button data-act="listen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10a7 7 0 1 1 11 5c-1.6 1.2-1.8 2.4-2.5 4A3.8 3.8 0 0 1 6 18m3-8a3 3 0 1 1 5 2.3c-1.2 1-2.2 1.3-2.2 3.2M2 11v2m19-7q2 4 0 7"/></svg>靠近聽<small>長按角色</small></button>
+<div id="greetingChoices" role="group" aria-label="角色日常問候" hidden>
+<button data-welcome="0">早晨</button><button data-welcome="1">午後</button><button data-welcome="2">晚上</button><button data-welcome="3">深夜</button><button data-welcome="4">久別</button>
+</div>
+</div>
+<button id="speech" aria-label="下一句"><b>✿</b><span id="line" aria-live="polite"></span><i></i></button>
+</div>
+<nav aria-label="生活選單"></nav>
+<section id="panel" aria-labelledby="heading" inert><div class="bar"><h2 id="heading"></h2><button id="close" aria-label="關閉面板"></button></div><div id="content"></div></section>
+</main>
+<script src="public/character/thumbs.js?v=35"></script>
+<script src="src/animation/gestures.js?v=62.0"></script>
+<script src="src/animation/portrait.js?v=62.0"></script>
+<script src="src/animation/scarlet.js?v=62.1"></script>
+<script src="src/animation/miho.js?v=61.3"></script>
+<script src="public/voice/letia.js?v=35"></script>
+<script src="src/delivery.js?v=62.0"></script>
+<script src="public/voice/letia-outfits.js?v=55.4"></script>
+<script src="src/voice.js?v=62.0"></script>
+<script src="public/character/miho34.js?v=35"></script>
+<script src="src/animation/dresses.js?v=56.2"></script>
+<script src="src/animation/office.js?v=62.0"></script>
+<script src="public/voice/miho.js?v=35"></script>
+<script src="public/voice/miho-outfits.js?v=50"></script>
+<script src="src/mihoVoice.js?v=62.0"></script>
+<script src="src/sfx.js?v=62.0"></script>
+<script src="src/app.js?v=62.1"></script>
+</body></html>

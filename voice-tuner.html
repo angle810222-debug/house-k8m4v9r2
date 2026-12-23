@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雷緹雅語音切段微調工具</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  body{font:15px/1.6 "PingFang TC","Microsoft JhengHei",sans-serif;max-width:960px;margin:0 auto;padding:20px 16px 48px;background:#faf1ec;color:#4f282e}
+  h1{color:#c14760;margin:0 0 6px}
+  p{overflow-wrap:anywhere}
+  code{overflow-wrap:anywhere;word-break:break-word}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+  button{background:#fff;border:1px solid #e4c5bf;border-radius:10px;padding:6px 12px;cursor:pointer;color:#6e2a38;font-weight:600;white-space:nowrap}
+  button.primary{background:#cc5066;color:#fff;border-color:#cc5066}
+  button:hover{filter:brightness(.97)}
+  .card{background:#fff;border:1px solid #edd3ce;border-radius:14px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 8px #5e22300e}
+  .card h2{margin:0 0 8px;line-height:1.4;overflow-wrap:anywhere}
+  canvas{width:100%;height:110px;display:block;background:#fff8f5;border:1px solid #f0dad5;border-radius:10px;margin:8px 0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:6px 5px;border-bottom:1px solid #f0dad5;text-align:left;vertical-align:middle}
+  td:nth-child(2){overflow-wrap:anywhere;word-break:break-word}
+  td:nth-child(3),td:nth-child(4),td:nth-child(5){white-space:nowrap}
+  tr.errRow{background:#fff0f2}
+  input[type=number]{width:88px;padding:4px 6px;border:1px solid #e4c5bf;border-radius:8px;font-variant-numeric:tabular-nums}
+  input[type=number].errInput{border-color:#c93d4e;background:#ffe9ec;outline:2px solid #f2b4bd}
+  .nudge{padding:3px 6px;font-size:12px}
+  .ja{font-size:12.5px;color:#8c5f5a}
+  #status{font-size:13.5px;color:#8a4552;font-weight:600;padding:8px 12px;border-radius:10px;background:#fff;border:1px solid #edd3ce;overflow-wrap:anywhere}
+  #status.err{background:#fde6e9;border-color:#e0919c;color:#9b1f33}
+  #status.ok{background:#e7f6ef;border-color:#9dd4ba;color:#1b6645}
+  @media (max-width:720px){
+    body{padding:14px 8px 40px}
+    h1{font-size:22px}
+    .bar a{white-space:nowrap}
+    .card{padding:10px 10px}
+    .card h2{font-size:16px}
+    table,tbody{display:block;width:100%}
+    thead{display:none}
+    tbody tr{display:grid;grid-template-columns:22px minmax(0,1fr) 22px minmax(0,1fr);gap:8px 8px;padding:10px 6px;border-bottom:1px solid #f0dad5;align-items:start}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr.errRow{border-radius:8px}
+    tbody td{display:block;padding:0;border-bottom:none;white-space:normal;min-width:0}
+    tbody td:nth-child(1){grid-column:1 / 2;grid-row:1;font-weight:700;color:#c14760;padding-top:1px}
+    tbody td:nth-child(2){grid-column:2 / 5;grid-row:1}
+    tbody td:nth-child(3),tbody td:nth-child(4){grid-row:2;position:relative;padding-top:17px;display:flex;flex-wrap:nowrap;align-items:center;gap:4px}
+    tbody td:nth-child(3){grid-column:1 / 3}
+    tbody td:nth-child(4){grid-column:3 / 5}
+    tbody td:nth-child(3)::before,tbody td:nth-child(4)::before{position:absolute;top:0;left:0;font-size:11.5px;font-weight:600;color:#8a4552;line-height:1.2}
+    tbody td:nth-child(3)::before{content:"開始 (s)"}
+    tbody td:nth-child(4)::before{content:"結束 (s)"}
+    tbody td:nth-child(3) input[type=number],tbody td:nth-child(4) input[type=number]{flex:1 1 0%;width:0;min-width:0;max-width:100%;height:30px;padding:4px 5px;font-size:14px;-moz-appearance:textfield;appearance:textfield}
+    tbody td:nth-child(3) input[type=number]::-webkit-inner-spin-button,
+    tbody td:nth-child(3) input[type=number]::-webkit-outer-spin-button,
+    tbody td:nth-child(4) input[type=number]::-webkit-inner-spin-button,
+    tbody td:nth-child(4) input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+    .nudge{flex:0 0 28px;width:28px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+    tbody td:nth-child(5){grid-column:1 / 5;grid-row:3;display:flex;justify-content:flex-end}
+    tbody td:nth-child(5) button{height:30px;padding:0 12px;display:inline-flex;align-items:center;justify-content:center}
+  }
+  @media (min-width:520px) and (max-width:720px){
+    tbody tr{grid-template-columns:22px minmax(0,1fr) 22px minmax(0,1fr) auto}
+    tbody td:nth-child(2){grid-column:2 / 6}
+    tbody td:nth-child(5){grid-column:5 / 6;grid-row:2;align-self:end}
+  }
+  @media (max-width:359px){
+    tbody td:nth-child(3){grid-column:1 / 5;grid-row:2}
+    tbody td:nth-child(4){grid-column:1 / 5;grid-row:3}
+    tbody td:nth-child(5){grid-column:1 / 5;grid-row:4}
+  }
+</style>
+</head>
+<body>
+<h1>雷緹雅語音切段微調工具</h1>
+<p><code>public/voice/letia-lines-extra.js</code> 已內建核對後的 16 句固定分界時間，一般使用無需手動調整。每句最低長度為 <strong>0.15 秒</strong>（與小屋播放及嘴型取樣一致，系統不會自動延長至下一句），相鄰句不可重疊；「試聽」、「儲存至小屋」與「複製 JSON 設定」皆共用同一套驗證規則。支援多位小數（例如兩位或三位小數），輸入、顯示、重開載入、微調、試聽、儲存與匯出皆保留原始精度。調整秒數後按「儲存至小屋」，回到 <code>index.html</code> 重新整理即可生效（儲存在瀏覽器 <code>localStorage</code>）。</p>
+<div class="bar">
+  <button class="primary" id="saveAll">儲存至小屋</button>
+  <button id="resetAll">還原內建固定分界</button>
+  <button id="exportJson">複製 JSON 設定</button>
+  <a href="index.html" style="margin-left:auto;color:#cc5066;font-weight:600">← 回生活小屋</a>
+</div>
+<div id="status" role="status" aria-live="polite">正在載入語音檔…</div>
+<div id="groups"></div>
+
+<script src="public/voice/letia-lines-extra.js?v=28"></script>
+<script src="src/delivery.js?v=62.0"></script>
+<script src="src/voice.js?v=62.0"></script>
+<script>
+const U = window.letiaVoiceUtils;
+let ctx = null;
+let playing = null;
+const state = {};
+
+function ensureCtx(){
+  if(window.houseAudio) return (ctx = window.houseAudio.unlock());
+  if(!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if(ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume();
+  return ctx;
+}
+function stopPlay(){
+  if(playing){ try{playing.onended = null; playing.stop()}catch{} playing = null; }
+}
+function setStatus(msg, kind){
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.className = kind || '';
+}
+function clearErrors(){
+  document.querySelectorAll('tr.errRow').forEach(tr=>tr.classList.remove('errRow'));
+  document.querySelectorAll('input.errInput').forEach(inp=>inp.classList.remove('errInput'));
+}
+function markError(i, field){
+  clearErrors();
+  if(i < 0) return;
+  const inp = document.querySelector(`input[data-i="${i}"][data-p="${field ?? 0}"]`);
+  if(inp){
+    inp.classList.add('errInput');
+    const tr = inp.closest('tr');
+    if(tr) tr.classList.add('errRow');
+    inp.focus({preventScroll:false});
+  }
+}
+function decimalsOf(raw){
+  const s = String(raw).trim();
+  const expMatch = s.match(/[eE]([+-]?\d+)$/);
+  if(expMatch){
+    const exp = Number(expMatch[1]);
+    const mant = s.slice(0, expMatch.index);
+    const dot = mant.indexOf('.');
+    const mantDec = dot < 0 ? 0 : mant.length - dot - 1;
+    return Math.max(0, mantDec - exp);
+  }
+  const dot = s.indexOf('.');
+  return dot < 0 ? 0 : s.length - dot - 1;
+}
+function nudgeValue(curRaw, curNum, delta, maxDur){
+  const dec = Math.max(2, decimalsOf(curRaw), decimalsOf(delta));
+  let next;
+  if(dec <= 10){
+    const factor = Math.pow(10, dec);
+    next = Math.round((curNum + delta) * factor) / factor;
+  }else{
+    next = curNum + delta;
+  }
+  if(next < 0) next = 0;
+  if(next > maxDur) next = maxDur;
+  return {value: next, text: U.formatSec(next)};
+}
+function parseInputNumber(inp){
+  if(!inp || inp.validity?.badInput) return NaN;
+  const raw = inp.value.trim();
+  if(raw === '') return NaN;
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : NaN;
+}
+function readAndValidateAll(){
+  const grp = state.batch2.grp;
+  const dur = state.batch2.buf.duration;
+  const candidate = [];
+  for(let i = 0; i < grp.segments.length; i++){
+    const sInp = document.querySelector(`input[data-i="${i}"][data-p="0"]`);
+    const eInp = document.querySelector(`input[data-i="${i}"][data-p="1"]`);
+    const sVal = parseInputNumber(sInp);
+    const eVal = parseInputNumber(eInp);
+    const seg = grp.segments[i];
+    const name = `第 ${i+1} 句「${seg.label}」`;
+    if(!Number.isFinite(sVal)){
+      return {ok:false, index:i, field:0, message:`${name}的起點必須是有效數字，不能空白。`};
+    }
+    if(!Number.isFinite(eVal)){
+      return {ok:false, index:i, field:1, message:`${name}的終點必須是有效數字，不能空白。`};
+    }
+    candidate.push([sVal, eVal]);
+  }
+  const check = U.validateBounds(candidate, grp.segments, dur);
+  if(!check.ok) return check;
+  return {ok:true, bounds:candidate};
+}
+function drawWave(cv, env, bounds){
+  const w = cv.width = cv.clientWidth * (devicePixelRatio || 1);
+  const h = cv.height = 110 * (devicePixelRatio || 1);
+  const g = cv.getContext('2d');
+  g.clearRect(0, 0, w, h);
+  const n = env.rms.length, peak = Math.max(...env.rms, 0.01);
+  g.fillStyle = '#d98a98';
+  for(let x=0; x<w; x++){
+    const i = Math.min(n-1, Math.floor((x/w)*n));
+    const amp = (env.rms[i]/peak) * (h*0.78);
+    g.fillRect(x, (h - amp)/2, 1, Math.max(1, amp));
+  }
+  bounds.forEach(([s,e], idx)=>{
+    if(!Number.isFinite(s) || !Number.isFinite(e) || e <= s) return;
+    const sx = (s/env.duration)*w, ex = (e/env.duration)*w;
+    g.fillStyle = idx%2===0 ? 'rgba(204,80,102,0.12)' : 'rgba(98,124,174,0.12)';
+    g.fillRect(sx, 0, Math.max(1, ex-sx), h);
+    g.strokeStyle = '#cc5066'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(sx, 0); g.lineTo(sx, h); g.stroke();
+    g.fillStyle = '#582f35'; g.font = (11*(devicePixelRatio||1))+'px sans-serif';
+    g.fillText(String(idx+1), sx+3, 13*(devicePixelRatio||1));
+  });
+}
+
+async function init(){
+  if(!U){ setStatus('語音模組載入失敗，請連線重新整理後再試。', 'err'); return; }
+  const saved = U.loadSavedBounds();
+  const data = window.letiaExtraVoice;
+  const grp = data && data.batch2;
+  if(!grp){ setStatus('找不到 public/voice/letia-lines-extra.js', 'err'); return; }
+  const ac = ensureCtx();
+  const wrap = document.getElementById('groups');
+  wrap.innerHTML = '';
+
+  const buf = window.houseAudio
+    ? await window.houseAudio.decodeAudio(U.decodeBase64(grp.mp3).slice(0), ac)
+    : await ac.decodeAudioData(U.decodeBase64(grp.mp3).slice(0));
+  const env = U.computeEnvelope(buf, 0.01);
+  const hasSaved = saved.batch2 !== undefined && saved.batch2 !== null;
+  const savedCheck = hasSaved ? U.validateBounds(saved.batch2, grp.segments, buf.duration) : null;
+  const bounds = U.resolveBounds(grp, saved.batch2, buf.duration);
+  state.batch2 = {buf, env, bounds, grp};
+
+  const maxStr = U.formatSec(buf.duration);
+  const durDisplay = U.formatSec(Math.floor(buf.duration * 1000) / 1000);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>日常互動與換裝 16 句（錄音總長 ${durDisplay} 秒，最短單句 ${U.formatSec(U.MIN_SEG_SEC)} 秒）</h2><canvas></canvas><table><thead><tr><th>#</th><th>台詞</th><th>開始 (s)</th><th>結束 (s)</th><th>試聽</th></tr></thead><tbody></tbody></table>`;
+  wrap.append(card);
+  const cv = card.querySelector('canvas');
+  const tb = card.querySelector('tbody');
+  drawWave(cv, env, bounds);
+  state.batch2.canvas = cv;
+
+  grp.segments.forEach((seg, i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td><b>${seg.label}</b>｜${seg.zh}<div class="ja">${seg.ja}</div></td>
+      <td><input type="number" step="any" min="0" max="${maxStr}" value="${U.formatSec(bounds[i][0])}" data-i="${i}" data-p="0">
+          <button class="nudge" data-n="-0.05" data-i="${i}" data-p="0">-</button><button class="nudge" data-n="0.05" data-i="${i}" data-p="0">+</button></td>
+      <td><input type="number" step="any" min="0" max="${maxStr}" value="${U.formatSec(bounds[i][1])}" data-i="${i}" data-p="1">
+          <button class="nudge" data-n="-0.05" data-i="${i}" data-p="1">-</button><button class="nudge" data-n="0.05" data-i="${i}" data-p="1">+</button></td>
+      <td><button data-play="${i}">▶ 試聽</button></td>`;
+    tb.append(tr);
+  });
+  if(savedCheck && !savedCheck.ok){
+    setStatus(`偵測到先前儲存的自訂切點無效（${savedCheck.message}），已回復顯示內建固定分界時間。`, 'err');
+  }else if(savedCheck && savedCheck.ok){
+    setStatus('載入完成（目前使用瀏覽器儲存的有效自訂微調值）。');
+  }else{
+    setStatus('載入完成（目前使用版本內建固定分界時間）。');
+  }
+}
+
+document.addEventListener('input', e=>{
+  const inp = e.target;
+  if(!state.batch2 || inp.type !== 'number' || inp.dataset.i === undefined) return;
+  const i = Number(inp.dataset.i), p = Number(inp.dataset.p);
+  const val = parseInputNumber(inp);
+  if(Number.isFinite(val) && val >= 0 && val <= state.batch2.buf.duration){
+    state.batch2.bounds[i][p] = val;
+    inp.classList.remove('errInput');
+    const tr = inp.closest('tr');
+    if(tr) tr.classList.remove('errRow');
+    drawWave(state.batch2.canvas, state.batch2.env, state.batch2.bounds);
+  }else{
+    inp.classList.add('errInput');
+  }
+});
+document.addEventListener('click', e=>{
+  const nBtn = e.target.closest('button.nudge');
+  if(nBtn){
+    if(!state.batch2) return;
+    const i = Number(nBtn.dataset.i), p = Number(nBtn.dataset.p), d = Number(nBtn.dataset.n);
+    const inp = document.querySelector(`input[data-i="${i}"][data-p="${p}"]`);
+    const cur = parseInputNumber(inp);
+    if(!Number.isFinite(cur)){
+      markError(i, p);
+      setStatus(`第 ${i+1} 句「${state.batch2.grp.segments[i].label}」的${p===0?'起點':'終點'}目前空白或無效，請先輸入數字。`, 'err');
+      return;
+    }
+    const next = nudgeValue(inp.value, cur, d, state.batch2.buf.duration);
+    state.batch2.bounds[i][p] = next.value;
+    inp.value = next.text;
+    inp.classList.remove('errInput');
+    const tr = inp.closest('tr');
+    if(tr) tr.classList.remove('errRow');
+    drawWave(state.batch2.canvas, state.batch2.env, state.batch2.bounds);
+    return;
+  }
+  const pBtn = e.target.closest('button[data-play]');
+  if(pBtn){
+    if(!state.batch2) return;
+    stopPlay();
+    const res = readAndValidateAll();
+    if(!res.ok){
+      markError(res.index, res.field);
+      setStatus(`${res.message} 請修正後再試聽。`, 'err');
+      return;
+    }
+    clearErrors();
+    state.batch2.bounds = res.bounds;
+    drawWave(state.batch2.canvas, state.batch2.env, state.batch2.bounds);
+    const i = Number(pBtn.dataset.play);
+    const [s, en] = res.bounds[i];
+    const dur = en - s;
+    const ac = ensureCtx();
+    const src = ac.createBufferSource();
+    src.buffer = state.batch2.buf;
+    const gain = ac.createGain();
+    const now = ac.currentTime;
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(1, now + U.FADE_IN_SEC);
+    gain.gain.setValueAtTime(1, now + Math.max(U.FADE_IN_SEC, dur - U.FADE_OUT_SEC));
+    gain.gain.linearRampToValueAtTime(0.001, now + dur);
+    src.connect(gain); gain.connect(ac.destination);
+    playing = src;
+    src.onended = ()=>{ if(playing === src) playing = null; };
+    src.start(now, s, dur);
+    const seg = state.batch2.grp.segments[i];
+    setStatus(`正在試聽第 ${i+1} 句「${seg.label}」：${U.formatSec(s)}–${U.formatSec(en)} 秒（共 ${U.formatDiff(en, s)} 秒）。`);
+  }
+});
+document.getElementById('saveAll').onclick = ()=>{
+  if(!state.batch2) return;
+  const res = readAndValidateAll();
+  if(!res.ok){
+    markError(res.index, res.field);
+    setStatus(`${res.message} 已保留先前有效設定，未覆蓋儲存。`, 'err');
+    return;
+  }
+  clearErrors();
+  state.batch2.bounds = res.bounds;
+  drawWave(state.batch2.canvas, state.batch2.env, state.batch2.bounds);
+  try{
+    localStorage.setItem(U.BOUNDS_KEY, JSON.stringify({batch2: res.bounds}));
+    setStatus('驗證通過並已儲存至瀏覽器！回到 index.html 重新整理即可套用新切點。', 'ok');
+  }catch{
+    setStatus('無法寫入瀏覽器儲存空間（可能為無痕模式或空間已滿）。', 'err');
+  }
+};
+document.getElementById('resetAll').onclick = ()=>{
+  localStorage.removeItem(U.BOUNDS_KEY);
+  location.reload();
+};
+document.getElementById('exportJson').onclick = async ()=>{
+  if(!state.batch2) return;
+  const res = readAndValidateAll();
+  if(!res.ok){
+    markError(res.index, res.field);
+    setStatus(`${res.message} 請修正後再複製 JSON。`, 'err');
+    return;
+  }
+  clearErrors();
+  const txt = JSON.stringify({batch2: res.bounds}, null, 2);
+  try{ await navigator.clipboard.writeText(txt); setStatus('已複製驗證通過的 JSON 到剪貼簿！', 'ok'); }
+  catch{ prompt('請手動複製以下 JSON：', txt); }
+};
+window.addEventListener('resize', ()=>{
+  if(state.batch2) drawWave(state.batch2.canvas, state.batch2.env, state.batch2.bounds);
+});
+init().catch(err=>{ setStatus('載入失敗：' + err.message, 'err'); });
+</script>
+</body></html>
