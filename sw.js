@@ -1,4 +1,4 @@
-const version='yui-house-v63.0'
+const version='yui-house-v63.1'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -44,7 +44,7 @@ const coreAssets=[
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=63.0"
+  "./src/app.js?v=63.1"
 ]
 const runtimeAssets=[
   "./public/character/office-full.webp",
@@ -52,7 +52,7 @@ const runtimeAssets=[
   "./public/character/suit-full.webp",
   "./public/character/yukata-full.webp",
   "./public/character/guard-full.webp",
-  "./public/character/linen-full.webp",
+  "./public/character/linen-full.webp?v=63.1",
   "./public/character/gala-full.webp",
   "./public/character/coast.webp?v=63.0",
   "./public/character/hanabi.webp?v=63.0",
