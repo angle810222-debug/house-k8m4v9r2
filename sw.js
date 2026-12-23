@@ -1,4 +1,4 @@
-const version='yui-house-v62.4'
+const version='yui-house-v62.5'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -7,8 +7,8 @@ const coreAssets=[
   "./manifest.webmanifest",
   "./public/icon192.png",
   "./public/icon512.png",
-  "./public/room/sakura.png",
-  "./public/room/street.png",
+  "./public/room/sakura.webp",
+  "./public/room/street.webp",
   "./public/room/guild.jpg",
   "./public/room/town.jpg",
   "./public/room/festival.jpg",
@@ -26,37 +26,37 @@ const coreAssets=[
   "./src/style.css?v=62.4",
   "./public/character/thumbs.js?v=35",
   "./src/animation/gestures.js?v=62.0",
-  "./src/animation/portrait.js?v=62.0",
-  "./src/animation/scarlet.js?v=62.1",
+  "./src/animation/portrait.js?v=62.5",
+  "./src/animation/scarlet.js?v=62.5",
   "./src/animation/miho.js?v=61.3",
   "./public/voice/letia.js?v=35",
   "./src/delivery.js?v=62.0",
   "./public/voice/letia-outfits.js?v=55.4",
   "./src/voice.js?v=62.0",
   "./public/character/miho34.js?v=35",
-  "./src/animation/dresses.js?v=56.2",
+  "./src/animation/dresses.js?v=62.5",
   "./src/animation/office.js?v=62.0",
   "./public/voice/miho.js?v=35",
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.0",
-  "./src/app.js?v=62.4"
+  "./src/app.js?v=62.5"
 ]
 const runtimeAssets=[
-  "./public/character/coast.png?v=51",
-  "./public/character/hanabi.png?v=51",
-  "./public/character/shrine.png?v=51",
-  "./public/character/indigo48.png",
-  "./public/character/ivory48.png",
-  "./public/character/stroll48.png",
+  "./public/character/coast.webp?v=62.5",
+  "./public/character/hanabi.webp?v=62.5",
+  "./public/character/shrine.webp?v=62.5",
+  "./public/character/indigo48.webp",
+  "./public/character/ivory48.webp",
+  "./public/character/stroll48.webp",
   "./public/character/miho.js?v=17",
   "./public/character/letia.js?v=24",
-  "./public/character/knit.png",
-  "./public/character/suit.png",
-  "./public/character/yukata.png",
+  "./public/character/knit.webp",
+  "./public/character/suit.webp",
+  "./public/character/yukata.webp",
   "./public/character/guard.js?v=33.1",
-  "./public/character/linen.png",
-  "./public/character/gala.png",
+  "./public/character/linen.webp",
+  "./public/character/gala.webp",
   "./public/voice/letia-lines-extra.js?v=28"
 ]
 const toScopeHref=rel=>new URL(rel,self.registration.scope).href

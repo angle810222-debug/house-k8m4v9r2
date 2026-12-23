@@ -120,7 +120,7 @@ window.MihoDresses=(()=>{
   async function prepare(key,preview=false){
     const [file,expected]=sources[key]
     const im=new Image()
-    im.src='public/character/'+file+'.png'
+    im.src='public/character/'+file+'.webp'
     await im.decode()
     if(im.naturalWidth!==expected||Math.abs(im.naturalHeight-expected*2)>1)throw Error('服裝尺寸不符')
     const full=document.createElement('canvas')

@@ -36,8 +36,8 @@ for(let i=0;i<14;i++){
 
 const config={dialogue:null}
 const rooms={
-  sakura:['櫻花小屋','sakura.png'],
-  street:['放學街道','street.png'],
+  sakura:['櫻花小屋','sakura.webp'],
+  street:['放學街道','street.webp'],
   guild:['冒險者公會','guild.jpg'],
   town:['城鎮街道','town.jpg'],
   festival:['夏祭煙火','festival.jpg'],
@@ -874,18 +874,18 @@ const costumeObserver=new MutationObserver(()=>{
 })
 function outfitRuntimeDeps(key){
   const map={
-    coast:['public/character/coast.png?v=51','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
-    hanabi:['public/character/hanabi.png?v=51','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
-    shrine:['public/character/shrine.png?v=51','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    coast:['public/character/coast.webp?v=62.5','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    hanabi:['public/character/hanabi.webp?v=62.5','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
+    shrine:['public/character/shrine.webp?v=62.5','public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
     guard:['public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
-    linen:['public/character/linen.png','public/character/letia.js?v=24'],
-    gala:['public/character/gala.png','public/character/letia.js?v=24'],
-    indigo:['public/character/indigo48.png'],
-    ivory:['public/character/ivory48.png'],
-    stroll:['public/character/stroll48.png'],
-    knit:['public/character/knit.png','public/character/miho.js?v=17'],
-    suit:['public/character/suit.png','public/character/miho.js?v=17'],
-    yukata:['public/character/yukata.png','public/character/miho.js?v=17']
+    linen:['public/character/linen.webp','public/character/letia.js?v=24'],
+    gala:['public/character/gala.webp','public/character/letia.js?v=24'],
+    indigo:['public/character/indigo48.webp'],
+    ivory:['public/character/ivory48.webp'],
+    stroll:['public/character/stroll48.webp'],
+    knit:['public/character/knit.webp','public/character/miho.js?v=17'],
+    suit:['public/character/suit.webp','public/character/miho.js?v=17'],
+    yukata:['public/character/yukata.webp','public/character/miho.js?v=17']
   }
   return map[key]||[]
 }
@@ -1138,7 +1138,7 @@ async function showFullDress(outfit){
     $('#fitPhoto').hidden=true
     const save=$('#saveDress')
     save.href=photo.src
-    save.download=people[outfit.person]+'-'+outfit.label+'.png'
+    save.download=people[outfit.person]+'-'+outfit.label+(blob.type==='image/webp'?'.webp':'.png')
     save.hidden=false
     $('#endTry').textContent='回到小屋'
     preview.hidden=false
@@ -1203,7 +1203,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v62.4 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
+    '<p class="note">生活小屋 v62.5 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 23 句、雷緹雅 24 句日文語音，資料儲存在此瀏覽器。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}
