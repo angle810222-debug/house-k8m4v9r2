@@ -920,7 +920,7 @@ function outfitRuntimeDeps(key){
     guard:['public/character/guard.js?v=33.1','public/character/letia.js?v=24'],
     linen:['public/character/linen.webp?v=65.3','public/character/letia.js?v=24'],
     gala:['public/character/gala.webp?v=65.3','public/character/letia.js?v=24'],
-    indigo:['public/character/indigo48.webp?v=62.7'],
+    indigo:['public/character/indigo48.webp?v=65.4'],
     ivory:['public/character/ivory48.webp'],
     stroll:['public/character/stroll48.webp'],
     knit:['public/character/knit.webp','public/character/miho.js?v=17'],
@@ -1055,7 +1055,7 @@ function wardrobe(person=outfits.get(data.outfit).person){
     b.append(thumb,label)
     thumb.className='guestThumb'
     const hasCard51=key==='coast'||key==='hanabi'||key==='shrine'
-    const cardVer=hasCard51?'?v=63.0':key==='indigo'?'?v=62.7':''
+    const cardVer=hasCard51?'?v=63.0':key==='indigo'?'?v=65.4':''
     if(window.MihoDresses.has(key)){
       // Instant pre-baked 2x WebP card (~35-55 KB) replaces 16 MB runtime PNG decode & works offline.
       thumb.style.backgroundImage='url("public/character/'+key+'-card62.webp'+cardVer+'")'
@@ -1215,7 +1215,7 @@ function settings(){
       '<label class="row">效能監控（FPS／F3）<input class="switch" id="perfToggle" type="checkbox" '+(data.perfHud?'checked':'')+'></label>'+
     '</div>'+
     '<a class="toolLink" href="voice-tuner.html" target="_blank" rel="noopener">調整雷緹雅語音切段時間</a>'+
-    '<p class="note">生活小屋 v65.3 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 7 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音。</p>'
+    '<p class="note">生活小屋 v65.4 ・ 渲染引擎：<b id="renderer">'+esc($('#actor').dataset.renderer)+'</b>。按 H 或右上眼睛切換純享模式，按 F3 切換 FPS 監控。美穗 7 套服裝／23 句語音、雷緹雅 6 套服裝／24 句語音。</p>'
   $('#setPhase').onchange=e=>{data.phase=Number(e.target.value)-1;save();tick()}
   $('#spoken').onchange=e=>{data.spoken=e.target.checked;if(!data.spoken)stopVoices();$('#speech').setAttribute('aria-label',!data.spoken?'下一句':'點擊播放台詞');save()}
   $('#sfxToggle').onchange=e=>{data.sfx=e.target.checked;if(data.sfx)sfx.play('ui');save()}

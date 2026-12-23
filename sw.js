@@ -1,4 +1,4 @@
-const version='yui-house-v65.3'
+const version='yui-house-v65.4'
 const mediaVersion='yui-house-media-v1'
 const coreAssets=[
   "./",
@@ -22,7 +22,7 @@ const coreAssets=[
   "./public/character/coast-card51.webp?v=63.0",
   "./public/character/hanabi-card51.webp?v=63.0",
   "./public/character/shrine-card51.webp?v=63.0",
-  "./public/character/indigo-card62.webp?v=62.7",
+  "./public/character/indigo-card62.webp?v=65.4",
   "./public/character/ivory-card62.webp",
   "./public/character/stroll-card62.webp",
   "./public/cubism/live2dcubismcore.min.js",
@@ -37,19 +37,19 @@ const coreAssets=[
   "./public/voice/letia-outfits.js?v=55.4",
   "./src/voice.js?v=62.0",
   "./public/character/miho34.js?v=35",
-  "./src/animation/dresses.js?v=65.2",
+  "./src/animation/dresses.js?v=65.4",
   "./src/animation/office.js?v=65.2",
   "./public/voice/miho.js?v=35",
   "./public/voice/miho-outfits.js?v=50",
   "./src/mihoVoice.js?v=62.0",
   "./src/sfx.js?v=62.7",
-  "./src/app.js?v=65.3"
+  "./src/app.js?v=65.4"
 ]
 const runtimeAssets=[
   "./public/character/coast.webp?v=63.0",
   "./public/character/hanabi.webp?v=63.0",
   "./public/character/shrine.webp?v=63.0",
-  "./public/character/indigo48.webp?v=62.7",
+  "./public/character/indigo48.webp?v=65.4",
   "./public/character/ivory48.webp",
   "./public/character/stroll48.webp",
   "./public/character/miho.js?v=17",
